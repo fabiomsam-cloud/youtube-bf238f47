@@ -107,6 +107,83 @@ code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:
 .bm .bar{height:10px;border-radius:0 4px 4px 0;background:var(--cyan)}
 .bm .lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
 .bm .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+/* ===== aba ESTEIRA ===== */
+.tabs button .bdg{display:inline-block;min-width:19px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;line-height:19px;text-align:center}
+.tabs button.on .bdg{background:#fff;color:var(--yt)}
+.cpy{border:1px solid var(--ring);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit;font-size:11.5px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.cpy:hover{border-color:var(--ink-2)} .cpy.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dec{border:1px solid var(--ring);border-left:4px solid var(--muted);border-radius:12px;padding:14px 16px;background:var(--surface)}
+.dec+.dec{margin-top:10px}
+.dec.dinheiro{border-left-color:var(--red)} .dec.alerta{border-left-color:var(--amber)} .dec.ligar{border-left-color:var(--blue)}
+.dec .top{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap}
+.dec .tp{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.dec.dinheiro .tp{background:rgba(220,38,38,.1);color:var(--red)} .dec.alerta .tp{background:rgba(180,83,9,.12);color:var(--amber)} .dec.ligar .tp{background:rgba(37,99,235,.1);color:var(--blue)}
+.dec h3{font-size:14.5px;font-weight:700;line-height:1.3;flex:1 1 260px;min-width:0}
+.age{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);white-space:nowrap}
+.age.w{background:rgba(180,83,9,.12);color:var(--amber)} .age.b{background:rgba(220,38,38,.1);color:var(--red)}
+.dec p{font-size:13px;color:var(--ink-2);margin-top:8px;max-width:980px}
+.dec .its{margin-top:10px;display:grid;gap:8px}
+.dec .it{background:var(--surface-2);border-radius:10px;padding:9px 12px;font-size:12.8px;color:var(--ink-2)}
+.dec .it b{color:var(--ink)} .dec .it a{color:var(--yt);font-weight:600;text-decoration:none;white-space:nowrap}
+.frs{margin-top:12px;display:grid;gap:6px}
+.fr{display:flex;gap:10px;align-items:center;border:1px dashed var(--grid);border-radius:10px;padding:7px 8px 7px 12px;background:#fcfcfd}
+.fr span{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--ink)}
+.kb{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;align-items:stretch}
+.kc{flex:1 0 190px;min-width:190px;background:var(--surface-2);border-radius:12px;padding:10px}
+.kc.vz{flex:0 0 46px;min-width:46px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:8px}
+.kc.vz .kn{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.kc h4{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:700;display:flex;justify-content:space-between;gap:6px;margin-bottom:2px}
+.kc .kd{font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.3}
+.kc .kq{font-family:var(--disp);font-weight:800;color:var(--ink-2)}
+.kv{background:var(--surface);border:1px solid var(--ring);border-radius:10px;padding:8px;cursor:pointer;margin-top:8px;display:block;width:100%;text-align:left;font:inherit;color:inherit}
+.kv:hover{border-color:var(--ink-2)}
+.kv img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;display:block;background:var(--grid)}
+.kv .t{font-size:12.5px;font-weight:600;line-height:1.3;margin-top:7px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.kv .m{font-size:11px;color:var(--muted);margin-top:5px}
+.dots{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.dot{font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:var(--surface-2);color:var(--muted)}
+.dot.e-pausado{background:rgba(37,99,235,.12);color:var(--blue)} .dot.e-teste{background:rgba(0,155,190,.14);color:#00758f}
+.dot.e-veredito{background:rgba(220,38,38,.12);color:var(--red)} .dot.e-mantido{background:rgba(21,128,61,.12);color:var(--green)}
+.dot.preso{background:rgba(180,83,9,.14);color:var(--amber)} .dot.e-encerrado{text-decoration:line-through}
+details.vd{border:1px solid var(--ring);border-radius:12px;background:var(--surface);margin-top:10px}
+details.vd summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.vd summary::-webkit-details-marker{display:none}
+details.vd summary::before{content:"▸";color:var(--muted);font-size:13px}
+details.vd[open] summary::before{content:"▾"}
+details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;line-height:1.3}
+.vd .in{padding:0 14px 14px}
+.caminho{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.caminho code{word-break:break-all;font-size:11.5px}
+.cts{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:10px}
+@media(max-width:420px){.cts{grid-template-columns:1fr}}
+.ct{display:grid;grid-template-columns:92px 1fr;gap:12px;border:1px solid var(--ring);border-radius:12px;padding:10px;background:var(--surface)}
+.ct .cp{width:92px;aspect-ratio:9/16;object-fit:cover;border-radius:8px;background:var(--grid);display:block}
+.ct .cp.sem{display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--muted);text-align:center;padding:6px}
+.ct .gh{font-size:13px;font-weight:700;line-height:1.3;color:var(--ink)}
+.ct .cod{font-family:var(--disp);font-weight:800;color:var(--muted);margin-right:6px}
+.ct .sit{font-size:11.5px;color:var(--ink-2);margin-top:5px}
+.ct .al2{margin-top:7px;font-size:11.8px;line-height:1.4;background:rgba(180,83,9,.08);color:#7a3a05;border-radius:8px;padding:6px 8px}
+.ct .al2.ok{background:rgba(21,128,61,.07);color:var(--green)}
+.ct .nm{font-size:11.5px;color:var(--ink-2);margin-top:6px;font-variant-numeric:tabular-nums}
+.ct .arq{margin-top:7px;font-size:10.8px;color:var(--muted);word-break:break-all;line-height:1.35}
+.ct .bts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.regua{position:relative;height:8px;border-radius:4px;background:var(--surface-2);min-width:110px;margin-top:4px}
+.regua i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--green)}
+.regua i.fora{background:var(--red)}
+.regua b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-2);left:50%}
+.cc{border:1px solid var(--ring);border-radius:12px;padding:12px 14px;background:var(--surface)}
+.cc+.cc{margin-top:10px}
+.cc h3{font-size:14px;font-weight:700}
+.cc .row{display:flex;justify-content:space-between;gap:10px;font-size:12.8px;color:var(--ink-2);padding:3px 0}
+.cc .row span:last-child{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink);text-align:right}
+.teto{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin:4px 0 6px}
+.teto i{display:block;height:100%;background:var(--cyan)}
+.hist{display:grid;gap:0}
+.hi{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:7px 0;border-bottom:1px solid var(--grid);font-size:12.8px;color:var(--ink-2)}
+.hi:last-child{border-bottom:0}
+.hi .d{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
+.hi.voce .x{color:var(--ink);font-weight:600}
+.hi.nada .x{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -122,14 +199,15 @@ code{font-size:11.5px;background:var(--surface-2);padding:1px 5px;border-radius:
 <div class="tools">
   <div class="seg" id="segCanal"><button data-v="" class="on">Os 2 canais</button><button data-v="scvp">Sou Concurseiro</button><button data-v="elite-federal">Elite Federal</button></div>
 </div>
-<div class="rail" id="rail"></div>
-<div class="card" id="cardAlertas"><div class="card-head"><div><h2>O que pede ação agora</h2><div class="hint">Gerado sozinho a cada atualização.</div></div></div><div class="alerts" id="alertas"></div></div>
+<div id="topoYT"><div class="rail" id="rail"></div>
+<div class="card" id="cardAlertas"><div class="card-head"><div><h2>O que pede ação agora</h2><div class="hint">Gerado sozinho a cada atualização.</div></div></div><div class="alerts" id="alertas"></div></div></div>
 
 <div class="tabs" id="tabs">
   <button data-t="placar" class="on">🏆 Placar</button>
   <button data-t="novo">🆕 Vídeo novo</button>
   <button data-t="acervo">🧲 Acervo que capta</button>
   <button data-t="aprend">🧠 Aprendizados</button>
+  <button data-t="esteira">🎬 Esteira<span class="bdg" id="bdgEst" hidden></span></button>
 </div>
 <div id="view"></div>
 </div>
@@ -143,6 +221,8 @@ const FONTE = {SUBSCRIBER:"Início / feed",YT_SEARCH:"Busca",NOTIFICATION:"Notif
   SHORTS:"Feed de Shorts",END_SCREEN:"Tela final",HASHTAGS:"Hashtags",NO_LINK_EMBEDDED:"Incorporado",ANNOTATION:"Cards",CAMPAIGN_CARD:"Campanha",
   LIVE_REDIRECT:"Redirecionamento de live",SOUND_PAGE:"Página de som",VIDEO_REMIXES:"Remixes",PRODUCT_PAGE:"Página de produto",IMMERSIVE_LIVE:"Live imersiva"};
 const DISP = {MOBILE:"Celular",DESKTOP:"Computador",TV:"TV",TABLET:"Tablet",GAME_CONSOLE:"Console"};
+const API_EST = API + "?parte=esteira&k=";
+let E = null, eErr = null;
 let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null};
 try { const s = JSON.parse(localStorage.getItem("ytp") || "{}"); Object.assign(st, {tab:s.tab||st.tab, canal:s.canal??st.canal}); } catch(e) {}
 const save = () => { try { localStorage.setItem("ytp", JSON.stringify({tab:st.tab, canal:st.canal})); } catch(e) {} };
@@ -278,8 +358,12 @@ function alertas() {
   if (mortos.length) out.push(["bad", "🧯", `<b>${mortos.length} link(s) de captação em vídeos com audiência e 0 cadastro em 28 d</b> — conferir se a página ainda está no ar e com o formulário certo (ou se ela grava fora das páginas do gerador, aí o painel não enxerga):${mortos.slice(0, 4).map(([k, n]) => `<code>${esc(k)}</code> (${nf(n)} vis.)`).join(" · ")}`]);
   const pg = vids().filter(pago); if (pg.length) out.push(["", "💸", `${pg.length} vídeo(s) com mais da metade das visualizações vindas de anúncio ficam fora do placar orgânico (marque "mostrar pagos" no Placar para ver).`]);
   if (a && (Date.now() - a) / DAY > 4) out.push(["warn", "⏳", `O Analytics está parado em ${dBRd(D.coleta.analytics_ate)}. Se passar de 4 dias, conferir se a rotina está rodando no Mac.`]);
+  const de = decEst();
+  if (de.length) { const dia = de.reduce((s, d) => s + (d.custo_dia || 0), 0), velha = Math.max(...de.map(d => d.dias || 0));
+    out.unshift([dia ? "bad" : "warn", "🎬", `<b>${de.length} ${de.length > 1 ? "decisões esperando" : "decisão esperando"} você na Esteira dos cortes</b>${velha ? ` · a mais antiga há ${velha} dia${velha > 1 ? "s" : ""}` : ""}${dia ? ` · <b>R$ ${nf(dia)}/dia rodando sem decisão</b>` : ""}. <a href="#" id="irEst" style="color:var(--yt);font-weight:600">Abrir a Esteira →</a>`]); }
   if (!out.length) out.push(["ok", "✅", "Nada pedindo ação agora."]);
   document.getElementById("alertas").innerHTML = out.map(([c, i, t]) => `<div class="al ${c}"><span class="ic">${i}</span><div>${t}</div></div>`).join("");
+  const ir = document.getElementById("irEst"); if (ir) ir.onclick = e => { e.preventDefault(); st.tab = "esteira"; save(); render(); window.scrollTo({top: 0}); };
 }
 
 // ===== aba PLACAR =====
@@ -417,11 +501,119 @@ function aprend() {
   <div class="card"><h2>Perguntas em aberto (testar nos próximos vídeos)</h2><ul style="margin:10px 0 0 18px;font-size:13px;color:var(--ink-2)">${c.perguntas.map(p => `<li style="margin:5px 0">${md(p)}</li>`).join("") || "<li>—</li>"}</ul></div>`;
 }
 
+// ===== aba ESTEIRA (gravar → /youtube → /reels → /atracao) =====
+const vidsE = () => (E?.videos || []).filter(v => !st.canal || v.canal === st.canal);
+const decEst = () => { const ok = new Set(vidsE().map(v => v.slug)); return (E?.decisoes || []).filter(d => ok.has(d.slug)); };
+const rs = (n, c = 0) => n == null || isNaN(n) ? "—" : "R$ " + n.toLocaleString("pt-BR", {minimumFractionDigits: c, maximumFractionDigits: c});
+const diasAte = s => { if (!s) return null; const h = new Date(); return Math.max(0, Math.round((new Date(h.getFullYear(), h.getMonth(), h.getDate(), 12) - new Date(s.slice(0, 10) + "T12:00:00")) / DAY)); };
+const haDias = n => n == null ? "" : n === 0 ? "hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`;
+const curto = p => p ? p.replace(/^.*\/AUTOMAÇÕES\//, "AUTOMAÇÕES/") : "";
+const TIPO_DEC = {vencedor: ["dinheiro", "💸 Dinheiro rodando"], perdedor: ["dinheiro", "💸 Dinheiro rodando"], sem_entrega: ["dinheiro", "💸 Dinheiro rodando"],
+  alerta: ["alerta", "⚠️ Alerta de fato"], ligar: ["ligar", "▶️ Ligar"], etiqueta: ["", "🏷️ Etiqueta"], arquivo: ["", "💾 Arquivo"]};
+const cpy = (txt, rot = "Copiar") => `<button class="cpy" data-c="${esc(txt)}">${rot}</button>`;
+const ytT = (v, t) => v.video_id ? `https://youtu.be/${v.video_id}${t ? "?t=" + Math.floor(t) : ""}` : null;
+function ligarCopiar(raiz) {
+  raiz.querySelectorAll(".cpy").forEach(b => b.onclick = async ev => { ev.preventDefault(); ev.stopPropagation(); const t = b.dataset.c, r = b.textContent;
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    b.classList.add("ok"); b.textContent = "Copiado ✓"; setTimeout(() => { b.classList.remove("ok"); b.textContent = r; }, 1600); });
+}
+function selo() { const n = (E?.decisoes || []).length, b = document.getElementById("bdgEst"); b.hidden = !n; b.textContent = n; }
+
+function esteira() {
+  const V = document.getElementById("view");
+  if (!E) { V.innerHTML = `<div class="card ${eErr ? "err" : "empty"}">${eErr ? "Não consegui carregar a esteira (" + esc(eErr) + ")." : "Carregando a esteira…"}</div>`; return; }
+  if (!E.videos) { V.innerHTML = `<div class="card empty">A esteira ainda não foi enviada pela rotina.</div>`; return; }
+  const vs = vidsE(), porSlug = Object.fromEntries(E.videos.map(v => [v.slug, v])), decs = decEst(), R = E.regras;
+  const cortes = vs.flatMap(v => v.cortes.map(c => ({...c, v})));
+  const semPostar = cortes.filter(c => !c.postado_em && !c.descartado && c.arquivo);
+  const concs = (E.concursos || []).filter(c => vs.some(v => v.concurso === c.codigo));
+  const ligadoDia = concs.reduce((s, c) => s + (c.ligado_dia || 0), 0), gastoMes = concs.reduce((s, c) => s + (c.gasto_mes || 0), 0);
+  const pub = concs.reduce((s, c) => s + (c.publico && c.publico.ate > 1000 ? c.publico.de : 0), 0);
+  const horas = (Date.now() - new Date(E.em)) / 36e5;
+  const quando = new Date(E.em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Manaus"});
+  const avisos = [];
+  if (horas > 26) avisos.push(["bad", "⏳", `<b>A esteira está parada desde ${quando}.</b> A rotina das 08h34 atualiza todo dia e só roda com o app do Claude aberto no Mac. Confira a tarefa “Rotina diária: YouTube → Reels → atração” em Agendadas.`]);
+  (E.avisos || []).forEach(a => avisos.push(["warn", "⚠️", esc(a)]));
+
+  // ---- decisões
+  const decHtml = decs.length ? decs.map(d => { const [cls, rot] = TIPO_DEC[d.tipo] || ["", d.tipo], v = porSlug[d.slug] || {};
+    const idade = d.dias ? `<span class="age ${d.custo_dia || d.dias >= 7 ? "b" : d.dias >= 3 ? "w" : ""}">${d.custo_dia ? `${d.dias} dia${d.dias > 1 ? "s" : ""} além do prazo` : "esperando " + haDias(d.dias)}</span>` : "";
+    const custo = d.custo_dia ? `<span class="age b">${rs(d.custo_dia)}/dia rodando</span>` : "";
+    return `<div class="dec ${cls}"><div class="top"><span class="tp">${rot}</span><h3>${esc(d.titulo)}</h3>${d.concurso ? `<span class="tag">${esc(d.concurso)}</span>` : ""}${custo}${idade}</div>
+      <p>${esc(d.texto)}</p>
+      ${d.itens && d.itens.length ? `<div class="its">${d.itens.map(i => `<div class="it"><b>${esc(i.codigo)} · ${esc(i.gancho || "")}</b>${i.texto ? `<br>${esc(i.texto)}` : ""}${i.texto && ytT(v, i.de) ? ` <a href="${ytT(v, i.de)}" target="_blank" rel="noopener">ouvir o trecho no YouTube ↗</a>` : ""}</div>`).join("")}</div>` : ""}
+      ${d.frases && d.frases.length ? `<div class="frs">${d.frases.map(f => `<div class="fr"><span>${esc(f)}</span>${cpy(f, "Copiar frase")}</div>`).join("")}</div>` : ""}</div>`; }).join("")
+    : `<div class="al ok"><span class="ic">✅</span><div>Nada esperando você. A esteira está andando sozinha.</div></div>`;
+
+  // ---- quadro por etapa
+  const kan = E.etapas.map(et => { const lista = vs.filter(v => v.etapa === et.id);
+    if (!lista.length) return `<div class="kc vz" title="${esc(et.nome)}: ${esc(et.dica)}"><span class="kq">0</span><h4 class="kn">${esc(et.nome)}</h4></div>`;
+    return `<div class="kc"><h4><span>${esc(et.nome)}</span><span class="kq">${lista.length}</span></h4><div class="kd">${esc(et.dica)}</div>
+      ${lista.map(v => { const n = diasAte(v.desde);
+        return `<button class="kv" data-slug="${esc(v.slug)}">${v.video_id ? `<img loading="lazy" src="https://i.ytimg.com/vi/${v.video_id}/mqdefault.jpg" alt="">` : ""}
+          <div class="t">${esc(v.titulo)}</div><div class="m">${esc(v.concurso || "sem etiqueta")}${n != null ? " · " + haDias(n) + " nesta etapa" : ""}</div>
+          ${v.cortes.length ? `<div class="dots">${v.cortes.filter(c => c.no_teste || c.meta).map(c => `<span class="dot e-${c.etapa} ${c.preso ? "preso" : ""}" title="${esc(c.situacao)}">${esc(c.codigo)}</span>`).join("")}${v.cortes.some(c => !c.no_teste && !c.meta) ? `<span class="dot" title="prontos só para postar">+${v.cortes.filter(c => !c.no_teste && !c.meta).length}</span>` : ""}</div>` : ""}
+          ${v.nota ? `<div class="m">${esc(v.nota)}</div>` : ""}</button>`; }).join("")}</div>`; }).join("");
+
+  // ---- cortes por vídeo
+  const filtro = st.fEst || "";
+  const passa = c => !filtro || (filtro === "teste" ? c.no_teste || c.meta : filtro === "postar" ? !c.postado_em && !c.descartado && c.arquivo : filtro === "alerta" ? c.alerta && !c.liberado && !c.descartado : true);
+  const comDec = new Set(decs.map(d => d.slug));
+  const nomeEt = Object.fromEntries(E.etapas.map(e => [e.id, e.nome]));
+  const corteHtml = c => { const m = c.meta?.medida;
+    return `<div class="ct">${c.capa ? `<img class="cp" src="${c.capa}" alt="Capa do corte ${esc(c.codigo)}">` : `<div class="cp sem">sem capa</div>`}
+      <div><div class="gh"><span class="cod">${esc(c.codigo)}</span>${esc(c.gancho || c.nome)}</div>
+      <div class="sit">${esc(c.situacao || "")}${c.duracao_s ? " · " + Math.round(c.duracao_s) + " s" : ""}${c.postado_em ? " · postado em " + dBRd(c.postado_em) : c.arquivo && !c.descartado ? ` · <span class="mut">não postado</span>` : ""}</div>
+      ${c.alerta ? `<div class="al2 ${c.liberado ? "ok" : ""}">${c.liberado ? "Alerta liberado por você em " + dBRd(c.liberado) + ": " : "<b>Alerta de fato:</b> "}${esc(c.alerta)}</div>` : ""}
+      ${m ? `<div class="nm">${nf(m.impressoes)} impressões · ${rs(m.gasto, 2)} · ${nf(m.p50)} viram 50% · ${m.custo != null ? rs(m.custo, 3) + " por pessoa" : "—"} · gancho ${n1(m.gancho)}%</div>` : ""}
+      ${c.arquivo ? `<div class="arq">${esc(curto(c.arquivo))}</div>` : `<div class="arq">arquivo não encontrado no Mac</div>`}
+      <div class="bts">${c.arquivo ? cpy(c.arquivo, "Copiar caminho") : ""}${c.legenda ? cpy(c.legenda, "Copiar legenda") : ""}${ytT(c.v, c.de) ? `<a class="cpy" href="${ytT(c.v, c.de)}" target="_blank" rel="noopener" style="text-decoration:none">Trecho no YouTube ↗</a>` : ""}</div></div></div>`; };
+  const vidHtml = vs.filter(v => v.cortes.length).map(v => { const cs = v.cortes.map(c => ({...c, v})).filter(passa); if (!cs.length) return "";
+    return `<details class="vd" id="vd-${esc(v.slug)}" ${comDec.has(v.slug) || filtro ? "open" : ""}><summary><h3>${esc(v.titulo)}</h3><span class="tag">${esc(v.concurso || "sem etiqueta")}</span><span class="pill ${v.etapa === "encerrado" ? "par" : "ativo"}">${esc(nomeEt[v.etapa] || v.etapa)}</span><span class="mut" style="font-size:12px">${cs.length} corte${cs.length > 1 ? "s" : ""}</span></summary>
+      <div class="in">${v.pasta ? `<div class="caminho"><span>Pasta dos cortes no Mac:</span><code>${esc(curto(v.pasta))}/exports</code>${cpy(v.pasta + "/exports", "Copiar caminho da pasta")}</div>` : ""}
+      <div class="cts">${cs.map(corteHtml).join("")}</div></div></details>`; }).join("") || `<div class="empty">Nenhum corte com esse filtro.</div>`;
+
+  // ---- testes na Meta
+  const medidos = cortes.filter(c => c.meta?.medida).sort((a, b) => ({veredito: 0, teste: 1, mantido: 2, encerrado: 3}[a.etapa] ?? 9) - ({veredito: 0, teste: 1, mantido: 2, encerrado: 3}[b.etapa] ?? 9) || (a.meta.medida.custo ?? 9) - (b.meta.medida.custo ?? 9));
+  const testes = medidos.length ? `<div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Corte</th><th class="l">Situação</th><th>Dias<br>no ar</th><th>Impressões</th><th>Gasto</th><th>Viram 50%</th><th class="l">Custo por pessoa<br>que viu 50%</th><th>Gancho<br>de 3 s</th></tr></thead><tbody>
+    ${medidos.map(c => { const m = c.meta.medida, lim = c.meta.limite, w = m.custo != null ? Math.min(100, 50 * m.custo / lim) : 0;
+      return `<tr><td class="l tit"><b>${esc(c.codigo)}</b> · ${esc(c.gancho || c.nome)}<br><span class="mut" style="font-size:11.5px">${esc(c.v.titulo.slice(0, 70))}</span></td>
+        <td class="l">${esc(c.situacao)}</td><td>${m.dias}${c.etapa === "teste" ? " de " + R.dias : ""}</td><td>${nf(m.impressoes)}</td><td>${rs(m.gasto, 2)}</td><td>${nf(m.p50)}</td>
+        <td class="l"><b class="${m.custo != null && m.custo <= lim ? "good" : "bad"}">${m.custo != null ? rs(m.custo, 3) : "—"}</b><div class="regua" title="Risco = régua de ${rs(lim, 3)}"><i class="${m.custo != null && m.custo <= lim ? "" : "fora"}" style="width:${w}%"></i><b></b></div></td><td>${n1(m.gancho)}%</td></tr>`; }).join("")}</tbody></table></div>
+    <div class="hint" style="margin-top:8px">Régua: até ${rs(R.custo_p50_max, 3)} por pessoa que viu 50% (o risco preto na barra), com no mínimo ${nf(R.impressoes_min)} impressões e ${R.dias} dias de entrega. A régua é provisória para a PRF, que roda no Brasil inteiro.</div>`
+    : `<div class="empty">Nenhum corte foi ligado ainda.</div>`;
+
+  // ---- concursos e histórico
+  const concHtml = concs.map(c => `<div class="cc"><div class="card-head" style="margin-bottom:6px"><div><h3>${esc(c.nome)}</h3><div class="hint">${esc(c.conta || "")} · ${esc(c.perfil || "")}${c.liberado ? "" : " · bloqueado para anúncio"}</div></div></div>
+    <div class="row"><span>Ligado agora</span><span>${rs(c.ligado_dia)}/dia de ${rs(c.teto)} do teto</span></div><div class="teto"><i style="width:${Math.min(100, 100 * c.ligado_dia / c.teto)}%"></i></div>
+    <div class="row"><span>Gasto neste mês</span><span>${rs(c.gasto_mes, 2)}</span></div>
+    <div class="row"><span>Gasto em todos os testes</span><span>${rs(c.gasto_total, 2)}</span></div>
+    <div class="row"><span>Público “viu 50% dos cortes”</span><span>${c.publico ? (c.publico.de === c.publico.ate ? (c.publico.de <= 1000 ? "menos de 1.000 pessoas" : nf(c.publico.de) + " pessoas") : `${nf(c.publico.de)} a ${nf(c.publico.ate)} pessoas`) : "ainda não criado"}</span></div></div>`).join("") || `<div class="empty">Nenhum concurso com campanha de teste.</div>`;
+  const hist = (E.historico || []).slice(0, 25).map(h => `<div class="hi ${h.origem === "voce" ? "voce" : ""} ${/^(só leitura: )?nada para/i.test(h.texto) ? "nada" : ""}"><span class="d">${dBRd(h.data)}</span><span class="x">${esc(h.texto)}</span></div>`).join("") || `<div class="empty">Sem registro ainda.</div>`;
+
+  V.innerHTML = `
+  ${avisos.length ? `<div class="alerts" style="margin-bottom:12px">${avisos.map(([c, i, t]) => `<div class="al ${c}"><span class="ic">${i}</span><div>${t}</div></div>`).join("")}</div>` : ""}
+  <div class="rail">${[[decs.length, "decisões esperando você"], [rs(ligadoDia), "ligado por dia agora"], [rs(gastoMes), "gasto em testes neste mês"], [semPostar.length, "cortes prontos sem postar"], [pub ? nf(pub) + "+" : "—", "pessoas no público viu 50%"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
+  <div class="card"><div class="card-head"><div><h2>Esperando você</h2><div class="hint">Primeiro o que está gastando sem decisão, depois o que espera há mais tempo. Copie a frase e cole na conversa com o Claude: este painel só mostra, ele não liga, não pausa e não libera nada.</div></div><div class="hint">Retrato de <b>${quando}</b> · modo <b>${esc(E.modo)}</b></div></div>${decHtml}</div>
+  <div class="card"><div class="card-head"><div><h2>Onde está cada vídeo</h2><div class="hint">Um cartão por vídeo, na etapa do corte mais adiantado. As etiquetas P01, P02… são os cortes do teste: laranja = preso em alerta, azul = pausado na Meta, vermelho = esperando veredito, verde = vencedor ligado. Clique no cartão para ver os cortes.</div></div></div><div class="kb">${kan}</div></div>
+  <div class="card"><div class="card-head"><div><h2>Cortes por vídeo</h2><div class="hint">Capa, gancho e o lugar do arquivo no Mac. Para abrir: copie o caminho, vá ao Finder, aperte Cmd + Shift + G, cole e dê Enter.</div></div>
+    <div class="seg" id="segEst">${[["", "Todos"], ["teste", "Do teste"], ["postar", "Sem postar"], ["alerta", "Com alerta"]].map(([k, t]) => `<button data-v="${k}" class="${filtro === k ? "on" : ""}">${t}</button>`).join("")}</div></div>${vidHtml}</div>
+  <div class="card"><div class="card-head"><div><h2>Testes na Meta</h2><div class="hint">Todo corte que já foi ligado, com o resultado até agora.</div></div></div>${testes}</div>
+  <div class="grid g2"><div class="card"><div class="card-head"><div><h2>Verba e público por concurso</h2><div class="hint">Teste de ${rs(R.diaria)}/dia por corte, ${R.cortes_por_video} cortes por vídeo, ${R.dias} dias.</div></div></div>${concHtml}</div>
+    <div class="card"><div class="card-head"><div><h2>O que foi feito, dia a dia</h2><div class="hint">Em negrito, o que você mandou fazer. O resto é a rotina das 08h34.</div></div></div><div class="hist">${hist}</div></div></div>`;
+  ligarCopiar(V);
+  V.querySelectorAll("#segEst button").forEach(b => b.onclick = () => { st.fEst = b.dataset.v; esteira(); document.getElementById("segEst").scrollIntoView({block: "center"}); });
+  V.querySelectorAll(".kv").forEach(b => b.onclick = () => { if (st.fEst) { st.fEst = ""; esteira(); } const d = document.getElementById("vd-" + b.dataset.slug);
+    if (d) { d.open = true; d.scrollIntoView({behavior: "smooth", block: "start"}); } });
+}
+
 function render() {
   topo();
   document.querySelectorAll("#segCanal button").forEach(b => b.classList.toggle("on", b.dataset.v === st.canal));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
-  ({placar, novo, acervo, aprend})[st.tab]();
+  document.getElementById("topoYT").hidden = st.tab === "esteira";
+  selo();
+  ({placar, novo, acervo, aprend, esteira})[st.tab]();
 }
 document.querySelectorAll("#segCanal button").forEach(b => b.onclick = () => { st.canal = b.dataset.v; save(); render(); });
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.t; save(); render(); });
@@ -433,7 +625,15 @@ async function carregar() {
     D = j; render();
   } catch (e) { document.getElementById("view").innerHTML = `<div class="card err">Não consegui carregar o painel (${esc(e.message)}). Confira o link com <code>?k=</code>.</div>`; document.getElementById("upd").textContent = "erro"; }
 }
-carregar(); setInterval(carregar, 15 * 60 * 1000);
+async function carregarEsteira() {
+  try {
+    const r = await fetch(API_EST + encodeURIComponent(K)); const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    E = j; eErr = null;
+  } catch (e) { eErr = e.message; }
+  if (D) render(); else if (st.tab === "esteira") esteira();
+}
+carregar(); carregarEsteira(); setInterval(() => { carregar(); carregarEsteira(); }, 15 * 60 * 1000);
 </script>
 </body>
 </html>
