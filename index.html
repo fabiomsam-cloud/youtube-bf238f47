@@ -184,6 +184,23 @@ details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;
 .hi .d{color:var(--muted);font-variant-numeric:tabular-nums;font-weight:600}
 .hi.voce .x{color:var(--ink);font-weight:600}
 .hi.nada .x{color:var(--muted)}
+/* aba Iscas (04/12/2026): mesmas páginas de isca do Instagram, cadastro vindo do YouTube */
+.pill.on{background:rgba(21,128,61,.1);color:var(--green)} .pill.off{background:rgba(100,116,139,.12);color:var(--muted)} .pill.warn{background:rgba(180,83,9,.1);color:var(--amber)}
+.fun{display:grid;gap:7px}
+.fl{display:grid;grid-template-columns:minmax(120px,190px) 1fr 190px;gap:10px;align-items:center;font-size:13px}
+.fl .lab{color:var(--ink-2);font-weight:600}
+.fl .bar{display:block;height:16px;border-radius:0 6px 6px 0;background:var(--yt);min-width:2px}
+.fl .bar.s2{background:var(--cyan)} .fl .bar.s3{background:var(--green)}
+.fl .val{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.fl .val b{font-family:var(--disp);font-size:16px;color:var(--ink)}
+@media(max-width:700px){.fl{grid-template-columns:110px 1fr 110px}}
+.kv2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kv2 div{background:var(--surface-2);border-radius:10px;padding:9px 12px}
+.kv2 span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kv2 b{font-family:var(--disp);font-size:18px}
+.lnk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:12px;color:var(--ink-2)}
+.lnk code{word-break:break-all;background:transparent;padding:0;flex:1;min-width:220px}
+.lnk button{border:1px solid var(--ring);background:var(--surface);border-radius:8px;padding:5px 10px;font:inherit;font-size:12px;font-weight:600;color:var(--ink-2);cursor:pointer}
 </style>
 </head>
 <body>
@@ -208,6 +225,7 @@ details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;
   <button data-t="acervo">🧲 Acervo que capta</button>
   <button data-t="aprend">🧠 Aprendizados</button>
   <button data-t="esteira">🎬 Esteira<span class="bdg" id="bdgEst" hidden></span></button>
+  <button data-t="iscas">🎁 Iscas</button>
 </div>
 <div id="view"></div>
 </div>
@@ -223,6 +241,9 @@ const FONTE = {SUBSCRIBER:"Início / feed",YT_SEARCH:"Busca",NOTIFICATION:"Notif
 const DISP = {MOBILE:"Celular",DESKTOP:"Computador",TV:"TV",TABLET:"Tablet",GAME_CONSOLE:"Console"};
 const API_EST = API + "?parte=esteira&k=";
 let E = null, eErr = null;
+const API_ISC = API + "?parte=iscas&k=";
+const PAG_ISCA = "https://fabiomsam-cloud.github.io/aulas-sou-dd1159f8/isca/";
+let IS = null, iErr = null; // aba Iscas
 const abertos = new Set(); // vídeos que ele abriu em "Cortes por vídeo" (o resto fica recolhido)
 let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null};
 try { const s = JSON.parse(localStorage.getItem("ytp") || "{}"); Object.assign(st, {tab:s.tab||st.tab, canal:s.canal??st.canal}); } catch(e) {}
@@ -608,13 +629,54 @@ function esteira() {
     if (d) d.scrollIntoView({behavior: "smooth", block: "start"}); });
 }
 
+// ===== aba Iscas: as páginas de isca (as mesmas do Instagram) com cadastro vindo do YouTube =====
+function iscas() {
+  const V = document.getElementById("view");
+  if (!IS) { V.innerHTML = `<div class="card ${iErr ? "err" : "empty"}">${iErr ? "Não consegui carregar as iscas (" + esc(iErr) + ")." : "Carregando as iscas…"}</div>`; return; }
+  const L = IS.iscas || [];
+  if (!L.length) { V.innerHTML = `<div class="card empty">Nenhuma página de isca ativa ainda.</div>`; return; }
+  const pc = (a, b) => b ? Math.round(100 * (a || 0) / b) + "%" : "–";
+  const CAMPOS = ["cadastros", "pelo_comentario", "superior", "medio", "baixaram", "clicaram_grupo", "no_grupo", "entraram_depois", "utilidade_enviada", "utilidade_controle", "matriculas", "valor"];
+  V.innerHTML = `<div class="card"><div class="card-head"><div><h2>Iscas nos vídeos do YouTube</h2>
+    <div class="hint">São as mesmas páginas de isca do Instagram. Aqui entra só o cadastro que veio do YouTube (link na descrição ou no comentário fixado). Depois do cadastro o caminho é o mesmo: download, botão do grupo para quem tem ensino superior, mensagem de utilidade para quem não entrou e agente de nutrição do concurso.</div></div></div></div>`
+  + L.map((i, ix) => {
+    const vs = (i.videos || []).filter(v => !st.canal || !v.canal || v.canal === st.canal);
+    const s = Object.fromEntries(CAMPOS.map(k => [k, vs.reduce((t, v) => t + Number(v[k] || 0), 0)]));
+    const comVideo = vs.filter(v => v.video_id), views = comVideo.reduce((t, v) => t + Number(v.views || 0), 0);
+    const u = i.utilidade || {}, ig = i.instagram || {};
+    const link = `${PAG_ISCA}?a=${i.slug}&utm_source=youtube&utm_medium=organico&utm_campaign=${i.campanha}&utm_content=SLUG-DO-VIDEO`;
+    const linhas = [["Cadastraram na página", s.cadastros, "", null], ["Ensino superior", s.superior, "s2", s.cadastros], ["Baixaram a isca", s.baixaram, "s2", s.cadastros],
+      ["Estão no grupo", s.no_grupo, "s3", s.superior], ["Entraram depois do cadastro", s.entraram_depois, "s3", s.superior], ["Matrículas", s.matriculas, "s3", s.superior]];
+    const max = Math.max(1, ...linhas.map(l => l[1] || 0));
+    const funil = `<div class="fun">${linhas.map(([lab, v, c, base]) => `<div class="fl"><span class="lab">${lab}</span><span><span class="bar ${c}" style="width:${Math.max(0.5, 100 * (v || 0) / max)}%"></span></span>
+      <span class="val"><b>${nf(v)}</b>${base != null ? ` <span class="mut">· ${pc(v, base)}</span>` : views ? ` <span class="mut">· ${n1(porMil(v, views))} por mil visualizações</span>` : ""}</span></div>`).join("")}</div>`;
+    const tabela = vs.length ? `<div class="rs-wrap" style="margin-top:14px"><table class="rs wide"><thead><tr><th class="l">Vídeo</th><th>Publicado</th><th>Visualizações</th><th>Cadastros</th><th>Por mil</th><th>Superior</th><th>Baixaram</th><th>No grupo</th><th>Entraram<br>depois</th><th>Matrículas</th></tr></thead><tbody>
+      ${vs.map(v => `<tr><td class="l tit">${v.video_id ? `<a href="https://youtu.be/${esc(v.video_id)}" target="_blank" rel="noopener">${esc(v.titulo || v.video_id)}</a>` : `<span class="mut">Vídeo não identificado</span> <code>${esc(v.cont || "sem etiqueta")}</code>`}<br>
+        ${v.canal ? tagCanal(v) : ""}${v.tem_link ? `<span class="tag est">link na descrição</span>` : `<span class="tag">sem link lido na descrição</span>`}${v.pelo_comentario ? `<span class="tag">${nf(v.pelo_comentario)} pelo comentário</span>` : ""}</td>
+        <td>${dBR(v.publicado_em)}</td><td>${nf(v.views)}</td><td><b>${nf(v.cadastros)}</b></td><td>${v.views ? n1(porMil(v.cadastros, v.views)) : "—"}</td><td class="good">${nf(v.superior)}</td><td>${nf(v.baixaram)}</td><td>${nf(v.no_grupo)}</td><td>${nf(v.entraram_depois)}</td>
+        <td>${nf(v.matriculas)}${Number(v.valor) ? `<br><span class="mut">R$ ${nf(v.valor)}</span>` : ""}</td></tr>`).join("")}</tbody></table></div>`
+      : `<div class="al" style="margin-top:14px"><span class="ic">🎬</span><div><b>Nenhum vídeo ${st.canal ? "deste canal " : ""}com esta isca ainda.</b> Quando o link abaixo entrar na descrição de um vídeo, ele aparece aqui na coleta seguinte, mesmo antes do primeiro cadastro.</div></div>`;
+    return `<div class="card"><div class="card-head"><div><h2>${esc(i.titulo)}</h2>
+      <div class="hint">${esc(i.concurso || "")}${i.palavra ? ` · no Instagram a palavra é <b>${esc(i.palavra)}</b>` : ""} · agente <code>${esc(u.agente || "–")}</code> · campanha <code>${esc(i.campanha)}</code></div></div>
+      <div><span class="pill ${comVideo.length ? "on" : "off"}">${comVideo.length ? nf(comVideo.length) + " vídeo(s) com a isca" : "sem vídeo ainda"}</span> <span class="pill ${u.modo === "enviar" ? "on" : "warn"}">utilidade: ${esc(u.modo || "sem fluxo")}</span></div></div>
+      ${funil}
+      <div class="kv2"><div><span>Vídeos com a isca</span><b>${nf(comVideo.length)}</b></div><div><span>Visualizações desses vídeos</span><b>${nf(views)}</b></div><div><span>Pelo comentário fixado</span><b>${nf(s.pelo_comentario)}</b></div><div><span>Utilidade enviada</span><b>${nf(s.utilidade_enviada)}</b></div><div><span>Controle</span><b>${nf(s.utilidade_controle)}</b></div><div><span>Ensino médio</span><b>${nf(s.medio)}</b></div></div>
+      ${tabela}
+      <div class="lnk"><span>Link para a descrição e o comentário do vídeo:</span><code id="lk${ix}">${esc(link)}</code><button data-lk="lk${ix}">Copiar</button></div>
+      <div class="hint" style="margin-top:8px">Troque <b>SLUG-DO-VIDEO</b> pelo nome do vídeo na esteira (no comentário fixado, com <b>-comentario</b> no fim). É essa etiqueta que separa os cadastros por vídeo.${ig.cadastros ? ` · Pelo Instagram esta mesma isca já tem <b>${nf(ig.cadastros)}</b> cadastros (${nf(ig.superior)} com ensino superior).` : ""}</div>
+    </div>`; }).join("");
+  V.querySelectorAll("button[data-lk]").forEach(b => b.onclick = async () => { const t = document.getElementById(b.dataset.lk).textContent;
+    try { await navigator.clipboard.writeText(t); } catch (e) { const a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    b.textContent = "Copiado"; setTimeout(() => { b.textContent = "Copiar"; }, 1500); });
+}
+
 function render() {
   topo();
   document.querySelectorAll("#segCanal button").forEach(b => b.classList.toggle("on", b.dataset.v === st.canal));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
-  document.getElementById("topoYT").hidden = st.tab === "esteira";
+  document.getElementById("topoYT").hidden = st.tab === "esteira" || st.tab === "iscas";
   selo();
-  ({placar, novo, acervo, aprend, esteira})[st.tab]();
+  ({placar, novo, acervo, aprend, esteira, iscas})[st.tab]();
 }
 document.querySelectorAll("#segCanal button").forEach(b => b.onclick = () => { st.canal = b.dataset.v; save(); render(); });
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.t; save(); render(); });
@@ -634,7 +696,15 @@ async function carregarEsteira() {
   } catch (e) { eErr = e.message; }
   if (D) render(); else if (st.tab === "esteira") esteira();
 }
-carregar(); carregarEsteira(); setInterval(() => { carregar(); carregarEsteira(); }, 15 * 60 * 1000);
+async function carregarIscas() {
+  try {
+    const r = await fetch(API_ISC + encodeURIComponent(K)); const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    IS = j; iErr = null;
+  } catch (e) { iErr = e.message; }
+  if (st.tab === "iscas") { if (D) render(); else iscas(); }
+}
+carregar(); carregarEsteira(); carregarIscas(); setInterval(() => { carregar(); carregarEsteira(); carregarIscas(); }, 15 * 60 * 1000);
 </script>
 </body>
 </html>
