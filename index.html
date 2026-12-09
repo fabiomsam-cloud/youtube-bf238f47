@@ -531,6 +531,7 @@ const diasAte = s => { if (!s) return null; const h = new Date(); return Math.ma
 const haDias = n => n == null ? "" : n === 0 ? "hoje" : n === 1 ? "há 1 dia" : `há ${n} dias`;
 const curto = p => p ? p.replace(/^.*\/AUTOMAÇÕES\//, "AUTOMAÇÕES/") : "";
 const TIPO_DEC = {vencedor: ["dinheiro", "💸 Dinheiro rodando"], perdedor: ["dinheiro", "💸 Dinheiro rodando"], sem_entrega: ["dinheiro", "💸 Dinheiro rodando"],
+  promover: ["dinheiro", "🚀 Atração principal"],
   alerta: ["alerta", "⚠️ Alerta de fato"], ligar: ["ligar", "▶️ Ligar"], etiqueta: ["", "🏷️ Etiqueta"], arquivo: ["", "💾 Arquivo"]};
 const cpy = (txt, rot = "Copiar") => `<button class="cpy" data-c="${esc(txt)}">${rot}</button>`;
 const ytT = (v, t) => v.video_id ? `https://youtu.be/${v.video_id}${t ? "?t=" + Math.floor(t) : ""}` : null;
