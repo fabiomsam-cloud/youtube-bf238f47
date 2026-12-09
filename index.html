@@ -208,7 +208,7 @@ details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;
 <header>
   <div class="brand">
     <h1>SOU · <em>YouTube</em></h1>
-    <div class="sub">Os dois canais, <b>Sou Concurseiro e Vou Passar</b> e <b>Elite Federal</b>. Todo vídeo publicado entra sozinho. Métricas do YouTube Analytics (chegam com <b>2 a 3 dias</b> de atraso); cadastros ao vivo das páginas de captação (UTM do YouTube orgânico). Aprendizados = caderno da skill /youtube.</div>
+    <div class="sub">Os dois canais, <b>Sou Concurseiro e Vou Passar</b> e <b>Elite Federal</b>. Todo vídeo publicado entra sozinho. Métricas do YouTube Analytics (chegam com <b>2 a 3 dias</b> de atraso); cadastros ao vivo das páginas de captação (UTM do YouTube orgânico); vendas = compras de quem entrou por link de vídeo (aba Vendas). Aprendizados = caderno da skill /youtube.</div>
   </div>
   <div class="stamp"><div class="clock" id="clk">—</div><div id="upd">carregando…</div></div>
 </header>
@@ -221,6 +221,7 @@ details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;
 
 <div class="tabs" id="tabs">
   <button data-t="placar" class="on">🏆 Placar</button>
+  <button data-t="vendas">💰 Vendas</button>
   <button data-t="novo">🆕 Vídeo novo</button>
   <button data-t="acervo">🧲 Acervo que capta</button>
   <button data-t="aprend">🧠 Aprendizados</button>
@@ -244,8 +245,11 @@ let E = null, eErr = null;
 const API_ISC = API + "?parte=iscas&k=";
 const PAG_ISCA = "https://fabiomsam-cloud.github.io/aulas-sou-dd1159f8/isca/";
 let IS = null, iErr = null; // aba Iscas
+const API_VEN = API + "?parte=vendas&k=";
+let VD = null, vErr = null; // aba Vendas (09/12/2026): vendas de quem entrou por link de vídeo do YouTube
+const TIPO_V = {pagina: "Página de captação", isca: "Isca", webinario: "Webinário", aula: "Aula ao vivo (inscrição)", direta: "Venda direta"};
 const abertos = new Set(); // vídeos que ele abriu em "Cortes por vídeo" (o resto fica recolhido)
-let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null};
+let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null, perV:"all"};
 try { const s = JSON.parse(localStorage.getItem("ytp") || "{}"); Object.assign(st, {tab:s.tab||st.tab, canal:s.canal??st.canal}); } catch(e) {}
 const save = () => { try { localStorage.setItem("ytp", JSON.stringify({tab:st.tab, canal:st.canal})); } catch(e) {} };
 
@@ -267,6 +271,17 @@ const tagCanal = v => `<span class="tag ${v.canal === "scvp" ? "sc" : "ef"}">${v
 const tagsV = v => tagCanal(v) + `<span class="tag">${({live: "live", short: "short", agendada: "live agendada", ao_vivo: "ao vivo agora"})[v.formato] || "vídeo"} ${durTxt(v.duracao_s)}</span>`
   + (v.tipo ? `<span class="tag">${esc(v.tipo)}</span>` : "") + (v.esteira_slug ? `<span class="tag est">esteira</span>` : "") + (pago(v) ? `<span class="tag pago">pago ${Math.round(D.detalhe[v.video_id].pago_pct)}%</span>` : "");
 const yt = v => `https://youtu.be/${v.video_id}`;
+// ===== vendas de quem entrou por link de vídeo (VD chega em paralelo; enquanto não chega, as colunas mostram "…") =====
+// rs() (formato em reais) é a mesma da aba Esteira, declarada mais abaixo
+const somaV = xs => xs.reduce((s, x) => s + Number(x.valor || 0), 0);
+function vendasF(dias) { // vendas do canal escolhido nos últimos N dias (sem N = desde o começo)
+  if (!VD) return [];
+  const canalDe = D ? Object.fromEntries(D.videos.map(v => [v.video_id, v.canal])) : {};
+  const lim = dias ? Date.now() - dias * DAY : 0, ef = x => /elite-?federal/.test((x.camp || "") + " " + (x.fonte || ""));
+  return VD.vendas.filter(x => new Date(x.em) >= lim && (!st.canal || (x.video_id && canalDe[x.video_id] ? canalDe[x.video_id] === st.canal : (st.canal === "scvp") !== ef(x))));
+}
+function vendasPorVideo(dias) { const m = {}; for (const x of vendasF(dias)) if (x.video_id) { const o = m[x.video_id] ||= {n: 0, valor: 0, novos: 0}; o.n++; o.valor += Number(x.valor || 0); if (x.novo) o.novos++; } return m; }
+const celV = (n, txt) => !VD ? `<span class="mut">…</span>` : n ? txt : `<span class="mut">—</span>`;
 
 // ===== dia a dia: views por idade (dia 0 = dia da publicação, no dia do Pacífico) =====
 function serieIdade(v) {
@@ -306,16 +321,16 @@ function lineChart(el, series, o) {
   svg.addEventListener("mouseleave", () => { tip.style.opacity = 0; xh.setAttribute("opacity", 0); svg.querySelectorAll("circle").forEach(c => c.setAttribute("opacity", 0)); });
 }
 function barChart(el, pts, o) {
-  const W = 640, H = 170, L = 34, R = 8, T = 8, B = 24, n = pts.length; if (!n) { el.innerHTML = `<div class="empty">Sem cadastros no período.</div>`; return; }
+  const W = 640, H = 170, L = o.L || 34, R = 8, T = 8, B = 24, n = pts.length; if (!n) { el.innerHTML = `<div class="empty">${o.vazio || "Sem cadastros no período."}</div>`; return; }
   const ymax = Math.max(1, ...pts.map(p => p[1])) * 1.1, bw = (W - L - R) / n, Y = y => T + (H - T - B) * (1 - y / ymax);
-  let g = ""; for (let t = 0; t <= 3; t++) { const yv = ymax * t / 3; g += `<line x1="${L}" x2="${W-R}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--grid)"/><text x="${L-5}" y="${Y(yv)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${Math.round(yv)}</text>`; }
+  let g = ""; for (let t = 0; t <= 3; t++) { const yv = ymax * t / 3; g += `<line x1="${L}" x2="${W-R}" y1="${Y(yv)}" y2="${Y(yv)}" stroke="var(--grid)"/><text x="${L-5}" y="${Y(yv)+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${o.fy ? o.fy(yv) : Math.round(yv)}</text>`; }
   pts.forEach((p, i) => { const x = L + i * bw + 1, h = Y(0) - Y(p[1]);
     g += `<g class="b" data-i="${i}"><rect x="${L + i*bw}" y="${T}" width="${bw}" height="${H-T-B}" fill="transparent"/>${p[1] ? `<path d="M${x},${Y(0)} V${Y(p[1]) + Math.min(3, h)} q0,-3 3,-3 H${x + bw - 5} q3,0 3,3 V${Y(0)} Z" fill="var(--cyan)"/>` : ""}</g>`;
     if (i % Math.ceil(n / 9) === 0) g += `<text x="${L + i*bw + bw/2}" y="${H-7}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${dBRd(p[0])}</text>`; });
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${g}</svg><div class="tip"></div>`;
   const svg = el.querySelector("svg"), tip = el.querySelector(".tip");
   svg.querySelectorAll(".b").forEach(b => { b.addEventListener("mousemove", () => { const i = +b.dataset.i, p = pts[i], r = svg.getBoundingClientRect();
-    tip.innerHTML = `<b>${dBRd(p[0])}</b><br>${p[1]} cadastros · ${p[2]} superior`; tip.style.left = ((L + i*bw + bw/2) / W * r.width) + "px"; tip.style.top = (Y(p[1]) / H * r.height) + "px"; tip.style.opacity = 1; });
+    tip.innerHTML = o.tip ? o.tip(p) : `<b>${dBRd(p[0])}</b><br>${p[1]} cadastros · ${p[2]} superior`; tip.style.left = ((L + i*bw + bw/2) / W * r.width) + "px"; tip.style.top = (Y(p[1]) / H * r.height) + "px"; tip.style.opacity = 1; });
     b.addEventListener("mouseleave", () => tip.style.opacity = 0); });
 }
 function miniBars(rows, fmtv) {
@@ -336,9 +351,11 @@ function topo() {
   const views = vids().filter(v => !pago(v)).reduce((s, v) => s + (v.v28_views || 0), 0), subs = c28.reduce((s, r) => s + r[4] - r[5], 0);
   const cap = capFiltrada(); const cad7 = cap.reduce((s, r) => s + r.d7, 0), cad28 = cap.reduce((s, r) => s + r.d28, 0);
   const novos = vids().filter(v => idade(v) <= 28 && v.formato !== "short").length;
+  const ven28 = vendasF(28);
   document.getElementById("rail").innerHTML = [
     [nf(views), "visualizações orgânicas · 28 d"], [(subs >= 0 ? "+" : "") + nf(subs), "inscritos líquidos · 28 d"],
-    [nf(cad7), "cadastros do YouTube · 7 d"], [nf(cad28), "cadastros · 28 d"], [novos, "vídeos/lives novos · 28 d"]
+    [nf(cad7), "cadastros do YouTube · 7 d"], [nf(cad28), "cadastros · 28 d"],
+    [VD ? nf(ven28.length) : "…", "vendas de quem veio do YouTube · 28 d"], [VD ? rs(somaV(ven28)) : "…", "em vendas · 28 d"], [novos, "vídeos/lives novos · 28 d"]
   ].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("");
   alertas();
 }
@@ -393,13 +410,14 @@ function placar() {
   const p28 = st.per === "28";
   let rows = vids().filter(v => v.duracao_s !== 0 && (st.pagos || !pago(v)) && (!st.fmt || v.formato === st.fmt) && (!st.soEst || v.esteira_slug)
     && (!st.q || (v.titulo || "").toLowerCase().includes(st.q.toLowerCase())) && (p28 ? (v.v28_views || 0) > 0 || idade(v) < 28 : true));
+  const pv = vendasPorVideo(p28 ? 28 : null);
   rows = rows.map(v => { const views = p28 ? v.v28_views : v.total_views, subs = p28 ? v.v28_subs : v.total_subs, cad = p28 ? v.cad28 : v.cad;
-    return {v, views, subs, cad, subsMil: porMil(subs, views), cadMil: v.em_serie ? null : porMil(cad, views), pct: v.v28_pct, pub: v.publicado_em}; });
-  const key = {views:"views", subs:"subs", subsMil:"subsMil", cad:"cad", cadMil:"cadMil", pct:"pct", pub:"pub"}[st.sort];
+    return {v, views, subs, cad, vend: pv[v.video_id]?.n || 0, valor: pv[v.video_id]?.valor || 0, subsMil: porMil(subs, views), cadMil: v.em_serie ? null : porMil(cad, views), pct: v.v28_pct, pub: v.publicado_em}; });
+  const key = {views:"views", subs:"subs", subsMil:"subsMil", cad:"cad", cadMil:"cadMil", pct:"pct", pub:"pub", vend:"vend", valor:"valor"}[st.sort];
   rows.sort((a, b) => ((a[key] ?? -1) > (b[key] ?? -1) ? 1 : (a[key] ?? -1) < (b[key] ?? -1) ? -1 : 0) * st.dir);
   const th = (k, t, cls = "") => `<th class="sortable ${cls} ${st.sort === k ? "sorted" : ""}" data-s="${k}">${t}${st.sort === k ? (st.dir < 0 ? " ↓" : " ↑") : ""}</th>`;
   document.getElementById("view").innerHTML = `<div class="card">
-    <div class="card-head"><div><h2>Placar dos vídeos</h2><div class="hint">Inscritos e cadastros <b>a cada mil visualizações</b> são as colunas que dizem o que vale gravar de novo. "Série" = o link de captação está em vários vídeos e o cadastro não dá para separar por vídeo (ver Acervo que capta).</div></div></div>
+    <div class="card-head"><div><h2>Placar dos vídeos</h2><div class="hint">Inscritos e cadastros <b>a cada mil visualizações</b> são as colunas que dizem o que vale gravar de novo. "Série" = o link de captação está em vários vídeos e o cadastro não dá para separar por vídeo (ver Acervo que capta). <b>Vendas</b> = compras de quem entrou por link deste vídeo${p28 ? ", feitas nos últimos 28 dias" : ""} (regra e lista na aba Vendas).</div></div></div>
     <div class="tools">
       <div class="seg" id="segPer"><button data-v="28" class="${p28 ? "on" : ""}">Últimos 28 dias</button><button data-v="all" class="${p28 ? "" : "on"}">Vida toda</button></div>
       <div class="seg" id="segFmt"><button data-v="" class="${!st.fmt ? "on" : ""}">Todos</button><button data-v="video" class="${st.fmt === "video" ? "on" : ""}">Vídeos</button><button data-v="live" class="${st.fmt === "live" ? "on" : ""}">Lives</button><button data-v="short" class="${st.fmt === "short" ? "on" : ""}">Shorts</button></div>
@@ -407,11 +425,11 @@ function placar() {
       <label class="chk"><input type="checkbox" id="soEst" ${st.soEst ? "checked" : ""}> só esteira /youtube</label>
       <label class="chk"><input type="checkbox" id="pagos" ${st.pagos ? "checked" : ""}> mostrar pagos</label>
     </div>
-    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Vídeo</th>${th("pub", "Publicado")}${th("views", "Visualizações")}${th("pct", "% assistido<br>(28 d)")}${th("subs", "Inscritos")}${th("subsMil", "Inscritos<br>/ mil")}${th("cad", "Cadastros")}${th("cadMil", "Cadastros<br>/ mil")}<th>Contador<br>público</th></tr></thead>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Vídeo</th>${th("pub", "Publicado")}${th("views", "Visualizações")}${th("pct", "% assistido<br>(28 d)")}${th("subs", "Inscritos")}${th("subsMil", "Inscritos<br>/ mil")}${th("cad", "Cadastros")}${th("cadMil", "Cadastros<br>/ mil")}${th("vend", "Vendas")}${th("valor", "Valor das<br>vendas")}<th>Contador<br>público</th></tr></thead>
     <tbody>${rows.length ? rows.slice(0, 300).map(r => `<tr><td class="l tit"><a href="${yt(r.v)}" target="_blank" rel="noopener">${esc(r.v.titulo)}</a><br>${tagsV(r.v)}</td>
       <td>${dBR(r.pub)}</td><td>${nf(r.views)}</td><td>${pct(r.pct)}</td><td>${nf(r.subs)}</td><td>${n1(r.subsMil)}</td>
-      <td>${r.v.em_serie ? `<span class="mut">série</span>` : nf(r.cad)}${r.v.cad_sup && !r.v.em_serie ? `<br><span class="mut" style="font-size:11px">${r.v.cad_sup} sup.</span>` : ""}</td><td>${n1(r.cadMil)}</td><td class="mut">${nf(r.v.views_publico)}</td></tr>`).join("")
-      : `<tr><td colspan="9" class="empty">Nenhum vídeo com esse filtro.</td></tr>`}</tbody></table></div>
+      <td>${r.v.em_serie ? `<span class="mut">série</span>` : nf(r.cad)}${r.v.cad_sup && !r.v.em_serie ? `<br><span class="mut" style="font-size:11px">${r.v.cad_sup} sup.</span>` : ""}</td><td>${n1(r.cadMil)}</td><td>${celV(r.vend, `<b>${nf(r.vend)}</b>`)}</td><td>${celV(r.valor, `<span class="good">${rs(r.valor)}</span>`)}</td><td class="mut">${nf(r.v.views_publico)}</td></tr>`).join("")
+      : `<tr><td colspan="11" class="empty">Nenhum vídeo com esse filtro.</td></tr>`}</tbody></table></div>
     ${rows.length > 300 ? `<div class="hint" style="margin-top:8px">Mostrando 300 de ${rows.length}. Use a busca.</div>` : ""}</div>`;
   const V = document.getElementById("view");
   V.querySelectorAll("th.sortable").forEach(t => t.onclick = () => { const k = t.dataset.s; st.dir = st.sort === k ? -st.dir : -1; st.sort = k; placar(); });
@@ -443,12 +461,14 @@ function novo() {
   const busca = fontes.find(f => f[0] === "YT_SEARCH"), feed = fontes.find(f => f[0] === "SUBSCRIBER");
   const insc = det.inscrito || [], si = insc.find(r => r[0] === "SUBSCRIBED"), ni = insc.find(r => r[0] === "UNSUBSCRIBED");
   const byId = Object.fromEntries(D.videos.map(x => [x.video_id, x]));
+  const pvT = vendasPorVideo(null);
   document.getElementById("view").innerHTML = `
   <div class="card"><div class="tools" style="margin:0"><select id="selV">${cand.map(x => `<option value="${x.video_id}" ${x.video_id === v.video_id ? "selected" : ""}>${x.esteira_slug ? "★ " : ""}${dBR(x.publicado_em)} · ${esc(x.titulo.slice(0, 80))}</option>`).join("")}</select>
     <a href="${yt(v)}" target="_blank" rel="noopener" style="font-size:12.5px;color:var(--yt);font-weight:600">abrir no YouTube ↗</a></div>
     <div style="margin-top:8px">${tagsV(v)}</div></div>
   <div class="rail">${[[nf(v.views_publico), "contador público agora"], [nf(v.total_views), "visualizações (Analytics)"], [pct(v.v28_pct), "% assistido"],
      [nf(v.total_subs), "inscritos ganhos"], [v.em_serie ? "série" : nf(v.cad), "cadastros"], [v.em_serie ? "—" : n1(porMil(v.cad, v.views_publico)), "cadastros / mil"],
+     [VD ? nf(pvT[v.video_id]?.n || 0) : "…", "vendas"], [VD ? rs(pvT[v.video_id]?.valor || 0) : "…", "em vendas"],
      [tot ? pct(100 * (busca?.[1] || 0) / tot) : "—", "vindo da busca"], [nf(v.comentarios), "comentários"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
   <div class="card"><div class="card-head"><div><h2>Marcos × média dos vídeos da esteira</h2><div class="hint">Visualizações acumuladas no Analytics até o marco, comparadas com os outros vídeos da esteira /youtube na mesma idade.</div></div></div><div class="marcos">${mc}</div></div>
   <div class="grid g2">
@@ -489,16 +509,17 @@ function acervo() {
   const tot7 = cap.reduce((s, c) => s + c.d7, 0), tot28 = cap.reduce((s, c) => s + c.d28, 0);
   const est28 = cap.filter(c => (c.vids || []).some(id => byId[id]?.esteira_slug)).reduce((s, c) => s + c.d28, 0);
   const semLink = vids().filter(v => !v.tem_link && v.formato !== "short" && !pago(v) && (v.v28_views || 0) >= 100).sort((a, b) => b.v28_views - a.v28_views);
+  const vl = {}; for (const x of vendasF(null)) { const o = vl[(x.camp || "") + "|" + (x.cont || "")] ||= {n: 0, valor: 0}; o.n++; o.valor += Number(x.valor || 0); }
   document.getElementById("view").innerHTML = `
   <div class="rail">${[[nf(tot7), "cadastros · 7 d"], [nf(tot28), "cadastros · 28 d"], [nf(est28), "dos vídeos da esteira · 28 d"], [nf(tot28 - est28), "do acervo antigo / chat · 28 d"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
   <div class="card"><h2>Cadastros do YouTube por dia</h2><div class="hint">Todas as páginas de captação, origem YouTube orgânico (descrição, chat, esteira). Últimos 90 dias.</div><div class="chart" id="chLeads" style="margin-top:10px"></div></div>
-  <div class="card"><div class="card-head"><div><h2>Links que captam</h2><div class="hint">Cada linha é um link (campanha + conteúdo da UTM). "Vídeos" = vídeos que têm esse link na descrição hoje. Cadastro de antes da publicação é teste e não conta.</div></div></div>
-    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Link (campanha)</th><th class="l">Vídeos com o link</th><th class="l">Origem</th><th>7 d</th><th>28 d</th><th>Total</th><th>% superior</th><th>Entrou no grupo</th><th>Último</th><th>Situação</th></tr></thead>
-    <tbody>${cap.map(c => { const [cls, txt] = stt(c), vs = (c.vids || []).map(id => byId[id]).filter(Boolean).sort((a, b) => (b.v28_views || 0) - (a.v28_views || 0));
+  <div class="card"><div class="card-head"><div><h2>Links que captam</h2><div class="hint">Cada linha é um link (campanha + conteúdo da UTM). "Vídeos" = vídeos que têm esse link na descrição hoje. Cadastro de antes da publicação é teste e não conta. Vendas = compras de quem se cadastrou por esse link (desde ago/2026).</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Link (campanha)</th><th class="l">Vídeos com o link</th><th class="l">Origem</th><th>7 d</th><th>28 d</th><th>Total</th><th>% superior</th><th>Entrou no grupo</th><th>Vendas</th><th>Valor das<br>vendas</th><th>Último</th><th>Situação</th></tr></thead>
+    <tbody>${cap.map(c => { const vd = vl[(c.camp || "") + "|" + (c.cont || "")] || {n: 0, valor: 0}; const [cls, txt] = stt(c), vs = (c.vids || []).map(id => byId[id]).filter(Boolean).sort((a, b) => (b.v28_views || 0) - (a.v28_views || 0));
       return `<tr><td class="l" style="max-width:260px"><b>${esc(c.camp || "(sem campanha)")}</b><br><span class="mut" style="font-size:11px;word-break:break-all">${esc(c.cont)}</span></td>
       <td class="l" style="max-width:340px;font-size:12px">${vs.length ? vs.slice(0, 3).map(v => `<a href="${yt(v)}" target="_blank" rel="noopener" style="color:var(--ink-2)">${esc(v.titulo.slice(0, 60))}</a> <span class="mut">(${nf(v.v28_views)} em 28 d)</span>`).join("<br>") + (vs.length > 3 ? `<br><span class="mut">+${vs.length - 3} vídeos</span>` : "") : `<span class="mut">nenhum vídeo com esse link hoje (link antigo, chat ou comentário)</span>`}</td>
       <td class="l mut" style="font-size:12px">${esc(origem(c))}</td><td>${nf(c.d7)}</td><td><b>${nf(c.d28)}</b></td><td>${nf(c.total)}</td><td>${c.total ? Math.round(100 * c.sup / c.total) + "%" : "—"}</td>
-      <td>${c.grupo ? nf(c.grupo) : `<span class="mut">—</span>`}</td><td>${dBR(c.ultimo)}</td><td><span class="pill ${cls}">${txt}</span></td></tr>`; }).join("") || `<tr><td colspan="10" class="empty">Sem cadastros.</td></tr>`}</tbody></table></div>
+      <td>${c.grupo ? nf(c.grupo) : `<span class="mut">—</span>`}</td><td>${celV(vd.n, `<b>${nf(vd.n)}</b>`)}</td><td>${celV(vd.valor, `<span class="good">${rs(vd.valor)}</span>`)}</td><td>${dBR(c.ultimo)}</td><td><span class="pill ${cls}">${txt}</span></td></tr>`; }).join("") || `<tr><td colspan="12" class="empty">Sem cadastros.</td></tr>`}</tbody></table></div>
     <div class="hint" style="margin-top:8px">"Entrou no grupo" só existe nas páginas novas (rastreio do grupo pela Sendflow); as páginas antigas mostram "—".</div></div>
   <div class="card"><h2>Vídeos com audiência e sem link de captação</h2><div class="hint">≥ 100 visualizações em 28 dias, sem link com UTM ou página na descrição. Cada um é cadastro deixado na mesa.</div>
     <div class="rs-wrap" style="margin-top:10px"><table class="rs"><thead><tr><th class="l">Vídeo</th><th>Visualizações 28 d</th><th>Publicado</th></tr></thead><tbody>
@@ -671,13 +692,72 @@ function iscas() {
     b.textContent = "Copiado"; setTimeout(() => { b.textContent = "Copiar"; }, 1500); });
 }
 
+// ===== aba VENDAS: compras de quem entrou por link de vídeo (página, isca, aula, webinário ou venda direta) =====
+function vendas() {
+  const V = document.getElementById("view");
+  if (!VD || !D) { V.innerHTML = `<div class="card ${vErr ? "err" : "empty"}">${vErr ? "Não consegui carregar as vendas (" + esc(vErr) + ")." : "Carregando as vendas…"}</div>`; return; }
+  const dias = {"7": 7, "28": 28, "90": 90}[st.perV] || null, xs = vendasF(dias), byId = Object.fromEntries(D.videos.map(v => [v.video_id, v]));
+  const tot = somaV(xs), rec = xs.reduce((s, x) => s + Number(x.recebido || 0), 0), nv = xs.filter(x => x.novo), ba = xs.filter(x => !x.novo);
+  const grp = f => { const m = new Map(); for (const x of xs) { const k = f(x), o = m.get(k) || {k, n: 0, valor: 0, novos: 0, xs: []}; o.n++; o.valor += Number(x.valor || 0); if (x.novo) o.novos++; o.xs.push(x); m.set(k, o); }
+    return [...m.values()].sort((a, b) => b.valor - a.valor); };
+  const pc = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
+  const desde = VD.vendas_desde ? dBRd(VD.vendas_desde) + "/" + VD.vendas_desde.slice(0, 4) : "";
+  const porTipo = grp(x => x.tipo), porProd = grp(x => x.mentoria || x.produto);
+  const porVid = grp(x => x.video_id ? "v:" + x.video_id : (x.n_vids > 1 ? "s:" : "n:") + (x.camp || "") + "|" + (x.cont || ""));
+  const linhaVid = g => { const x0 = g.xs[0];
+    if (g.k[0] === "v") { const v = byId[x0.video_id], cad = v && !v.em_serie ? v.cad : null, nCad = g.xs.filter(x => x.tipo !== "direta").length;
+      return `<tr><td class="l tit">${v ? `<a href="${yt(v)}" target="_blank" rel="noopener">${esc(v.titulo)}</a><br>${tagsV(v)}` : `<a href="https://youtu.be/${esc(x0.video_id)}" target="_blank" rel="noopener">${esc(x0.video_id)}</a>`}</td>
+        <td>${v ? dBR(v.publicado_em) : "—"}</td><td><b>${nf(g.n)}</b></td><td class="good">${rs(g.valor)}</td><td>${nf(g.novos)}</td><td>${cad ? nf(cad) : `<span class="mut">${v && v.em_serie ? "série" : "—"}</span>`}</td><td>${cad && nCad ? n1(100 * nCad / cad) : "—"}</td></tr>`; }
+    return `<tr><td class="l tit"><span class="mut">${g.k[0] === "s" ? `Link em ${nf(x0.n_vids)} vídeos (série, não dá para separar por vídeo)` : "Link sem vídeo identificado (chat de live, link antigo ou sem etiqueta)"}</span><br>
+        <code>${esc(x0.camp || "sem campanha")}</code>${x0.cont ? ` <code>${esc(x0.cont)}</code>` : ""} <span class="tag">${esc(TIPO_V[x0.tipo] || x0.tipo)}</span></td>
+        <td>—</td><td><b>${nf(g.n)}</b></td><td class="good">${rs(g.valor)}</td><td>${nf(g.novos)}</td><td class="mut">—</td><td>—</td></tr>`; };
+  const ini = dias ? new Date(Date.now() - (dias - 1) * DAY) : (VD.vendas_desde ? dParse(VD.vendas_desde) : null), mapa = {}, pts = [];
+  const diaM = s => new Date(s).toLocaleDateString("sv-SE", {timeZone: "America/Manaus"});
+  for (const x of xs) { const k = diaM(x.em), o = mapa[k] ||= [k, 0, 0]; o[1] += Number(x.valor || 0); o[2]++; }
+  if (ini) for (let d = new Date(ini); diaM(d) <= diaM(new Date()); d = new Date(+d + DAY)) { const k = diaM(d); pts.push(mapa[k] || [k, 0, 0]); }
+  V.innerHTML = `
+  <div class="card"><div class="card-head"><div><h2>Vendas de quem entrou pelos vídeos do YouTube</h2>
+    <div class="hint" style="max-width:980px">Conta toda venda não reembolsada de quem <b>entrou por um link nosso de vídeo</b> (descrição, comentário fixado ou chat) <b>antes de comprar</b>: cadastro em página de captação, isca, aula ou webinário, e também a compra feita direto pelo link. Cada venda aparece uma vez, no último link do YouTube antes da compra. <b>Valor</b> = valor da venda (parcelado conta inteiro), igual ao placar da meta. <b>Lead novo</b> = a pessoa entrou na nossa base pelo YouTube; <b>já na base</b> = já era lead antes e voltou pelo vídeo. Vendas desde ${desde}; anúncio pago do YouTube fica fora.</div></div></div>
+    <div class="tools" style="margin:0"><div class="seg" id="segPerV">${[["7", "7 dias"], ["28", "28 dias"], ["90", "90 dias"], ["all", "Tudo"]].map(([k, t]) => `<button data-v="${k}" class="${st.perV === k ? "on" : ""}">${t}</button>`).join("")}</div></div></div>
+  <div class="rail">${[[nf(xs.length), "vendas"], [rs(tot), "valor das vendas"], [rs(rec), "já recebido (líquido)"], [xs.length ? rs(tot / xs.length) : "—", "tíquete médio"],
+    [`${nf(nv.length)} · ${rs(somaV(nv))}`, "de lead novo (chegou pelo YouTube)"], [`${nf(ba.length)} · ${rs(somaV(ba))}`, "de quem já estava na base"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
+  ${!xs.length ? `<div class="card empty">Nenhuma venda de quem veio do YouTube neste período${st.canal ? " e neste canal" : ""}.</div>` : `
+  <div class="grid g2">
+    <div class="card"><h2>Por onde o lead entrou</h2><div class="hint">O tipo do último link do YouTube antes da compra.</div>
+      <div class="rs-wrap" style="margin-top:10px"><table class="rs"><thead><tr><th class="l">Entrada</th><th>Vendas</th><th>Valor</th><th>% do valor</th><th>Lead novo</th></tr></thead><tbody>
+      ${porTipo.map(g => `<tr><td class="l"><b>${esc(TIPO_V[g.k] || g.k)}</b></td><td>${nf(g.n)}</td><td class="good">${rs(g.valor)}</td><td>${pc(g.valor, tot)}</td><td>${nf(g.novos)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="hint" style="margin-top:8px">Venda direta = a pessoa clicou no link do vídeo ou do chat e comprou sem passar por cadastro.</div></div>
+    <div class="card"><h2>O que compraram</h2><div class="hint">Vendas · valor por produto</div><div style="margin-top:10px">${miniBars(porProd.slice(0, 12).map(g => [g.k, g.valor, g.n]), r => nf(r[2]) + " · " + rs(r[1]))}</div></div>
+  </div>
+  <div class="card"><h2>Valor vendido por dia</h2><div class="hint">Dia da compra (horário de Manaus).</div><div class="chart" id="chVen" style="margin-top:10px"></div></div>
+  <div class="card"><div class="card-head"><div><h2>Vendas por vídeo</h2><div class="hint">"A cada 100 cadastros" usa todos os cadastros do vídeo desde a publicação e deixa a venda direta de fora da conta (ela não passa por cadastro).</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Vídeo</th><th>Publicado</th><th>Vendas</th><th>Valor</th><th>Lead novo</th><th>Cadastros<br>do vídeo</th><th>Vendas a cada<br>100 cadastros</th></tr></thead>
+    <tbody>${porVid.map(linhaVid).join("")}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><div><h2>Venda a venda</h2><div class="hint">Sem nome nem telefone: a pessoa você acha na Hubla pela data e pelo produto.</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Compra</th><th class="l">Produto</th><th>Valor</th><th class="l">Entrada</th><th class="l">Link (campanha)</th><th class="l">Vídeo</th><th>Do cadastro<br>à compra</th><th>Lead</th></tr></thead>
+    <tbody>${xs.slice(0, 300).map(x => { const v = byId[x.video_id];
+      return `<tr><td class="l" style="white-space:nowrap">${new Date(x.em).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Manaus"})}</td>
+      <td class="l" style="max-width:240px"><b>${esc(x.mentoria || x.produto)}</b><br><span class="mut" style="font-size:11px">${esc(x.oferta || "")}${x.forma ? " · " + esc(x.forma) : ""}</span></td>
+      <td class="good">${rs(x.valor)}</td>
+      <td class="l">${esc(TIPO_V[x.tipo] || x.tipo)}${x.pagina ? `<br><span class="mut" style="font-size:11px;word-break:break-all">${esc(x.pagina.slice(0, 44))}</span>` : ""}</td>
+      <td class="l" style="max-width:220px;font-size:12px;word-break:break-all">${esc(x.camp || "sem campanha")}${x.cont ? `<br><span class="mut" style="font-size:11px">${esc(x.cont)}</span>` : ""}</td>
+      <td class="l" style="max-width:260px;font-size:12px">${v ? `<a href="${yt(v)}" target="_blank" rel="noopener" style="color:var(--ink-2)">${esc(v.titulo.slice(0, 58))}</a>` : `<span class="mut">${x.n_vids > 1 ? "série (" + nf(x.n_vids) + " vídeos)" : "—"}</span>`}</td>
+      <td>${x.dias == null ? `<span class="mut">direto</span>` : x.dias < 1 ? "no mesmo dia" : nf(x.dias) + " d"}</td>
+      <td><span class="pill ${x.novo ? "ativo" : "par"}">${x.novo ? "novo" : "já na base"}</span></td></tr>`; }).join("")}</tbody></table></div>
+    ${xs.length > 300 ? `<div class="hint" style="margin-top:8px">Mostrando as 300 mais recentes de ${nf(xs.length)}.</div>` : ""}</div>`}`;
+  V.querySelectorAll("#segPerV button").forEach(b => b.onclick = () => { st.perV = b.dataset.v; vendas(); });
+  const ch = document.getElementById("chVen");
+  if (ch) barChart(ch, pts, {label: "Valor vendido por dia", L: 52, vazio: "Sem vendas no período.", fy: y => y >= 1000 ? n1(y / 1000).replace(",0", "") + " mil" : Math.round(y),
+    tip: p => `<b>${dBRd(p[0])}</b><br>${nf(p[2])} venda${p[2] === 1 ? "" : "s"} · ${rs(p[1])}`});
+}
+
 function render() {
   topo();
   document.querySelectorAll("#segCanal button").forEach(b => b.classList.toggle("on", b.dataset.v === st.canal));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
   document.getElementById("topoYT").hidden = st.tab === "esteira" || st.tab === "iscas";
   selo();
-  ({placar, novo, acervo, aprend, esteira, iscas})[st.tab]();
+  ({placar, vendas, novo, acervo, aprend, esteira, iscas})[st.tab]();
 }
 document.querySelectorAll("#segCanal button").forEach(b => b.onclick = () => { st.canal = b.dataset.v; save(); render(); });
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.t; save(); render(); });
@@ -705,7 +785,15 @@ async function carregarIscas() {
   } catch (e) { iErr = e.message; }
   if (st.tab === "iscas") { if (D) render(); else iscas(); }
 }
-carregar(); carregarEsteira(); carregarIscas(); setInterval(() => { carregar(); carregarEsteira(); carregarIscas(); }, 15 * 60 * 1000);
+async function carregarVendas() {
+  try {
+    const r = await fetch(API_VEN + encodeURIComponent(K)); const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    VD = j; vErr = null;
+  } catch (e) { vErr = e.message; }
+  if (D && ["placar", "vendas", "novo", "acervo"].includes(st.tab) && !(document.activeElement && document.activeElement.id === "q")) render(); else if (D) topo();
+}
+carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); setInterval(() => { carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); }, 15 * 60 * 1000);
 </script>
 </body>
 </html>
