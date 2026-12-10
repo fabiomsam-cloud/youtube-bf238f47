@@ -222,6 +222,7 @@ details.vd summary h3{font-size:14px;font-weight:700;flex:1 1 260px;min-width:0;
 <div class="tabs" id="tabs">
   <button data-t="placar" class="on">🏆 Placar</button>
   <button data-t="vendas">💰 Vendas</button>
+  <button data-t="links">🔗 Links</button>
   <button data-t="novo">🆕 Vídeo novo</button>
   <button data-t="acervo">🧲 Acervo que capta</button>
   <button data-t="aprend">🧠 Aprendizados</button>
@@ -248,6 +249,10 @@ let IS = null, iErr = null; // aba Iscas
 const API_VEN = API + "?parte=vendas&k=";
 let VD = null, vErr = null; // aba Vendas (09/12/2026): vendas de quem entrou por link de vídeo do YouTube
 const TIPO_V = {pagina: "Página de captação", isca: "Isca", webinario: "Webinário", aula: "Aula ao vivo (inscrição)", direta: "Venda direta"};
+const API_LNK = API + "?parte=links&k=";
+let LK = null, lErr = null; // aba Links (10/12/2026): links fixos por concurso (revolucaodoestudo.com.br/<caminho>/?v=<id do vídeo>) e o destino de cada um
+const TIPO_L = {webinario: "Webinário", captura: "Página de captação", aula: "Aula ao vivo (inscrição)", venda: "Página de venda"};
+const abertosL = new Set();
 const abertos = new Set(); // vídeos que ele abriu em "Cortes por vídeo" (o resto fica recolhido)
 let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null, perV:"all"};
 try { const s = JSON.parse(localStorage.getItem("ytp") || "{}"); Object.assign(st, {tab:s.tab||st.tab, canal:s.canal??st.canal}); } catch(e) {}
@@ -751,13 +756,87 @@ function vendas() {
     tip: p => `<b>${dBRd(p[0])}</b><br>${nf(p[2])} venda${p[2] === 1 ? "" : "s"} · ${rs(p[1])}`});
 }
 
+// ===== aba Links: um endereço fixo por concurso; o vídeo nunca muda, só o destino por trás (YOUTUBE/painel/links.py) =====
+function links() {
+  const V = document.getElementById("view");
+  if (!LK) { V.innerHTML = `<div class="card ${lErr ? "err" : "empty"}">${lErr ? "Não consegui carregar os links (" + esc(lErr) + ")." : "Carregando os links…"}</div>`; return; }
+  const ls = LK.links || [];
+  const dh = s => s ? new Date(s).toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Manaus"}) : "—";
+  const curtoE = l => l.endereco.replace("https://", "").replace(/\/$/, "");
+  const soma = k => ls.reduce((a, l) => a + Number(l[k] || 0), 0);
+  const pc = (a, b) => b ? Math.round(100 * a / b) + "%" : "—";
+  const zero = n => Number(n) ? nf(n) : `<span class="mut">—</span>`;
+  const ac = (LK.acervo || []).filter(a => !st.canal || a.canal === st.canal), acS = k => ac.reduce((a, x) => a + Number(x[k] || 0), 0);
+  const comV = acS("com_videos"), semV = acS("sem_videos"), comW = acS("com_views28"), semW = acS("sem_views28");
+  const sit = l => { const h = l.saude && l.saude.http;
+    if (h == null) return `<span class="pill par">ainda não conferido</span>`;
+    return h === 200 ? `<span class="pill ativo">no ar</span><br><span class="mut" style="font-size:11px">conferido ${dh(l.saude.em)}</span>`
+      : `<span class="pill" style="background:rgba(220,38,38,.1);color:var(--red)">fora do ar (${h || "sem resposta"})</span><br><span class="mut" style="font-size:11px">conferido ${dh(l.saude.em)}</span>`; };
+  const avisos = [];
+  ls.filter(l => l.saude && l.saude.http != null && l.saude.http !== 200).forEach(l => avisos.push(["bad", "🚨", `<b>${esc(curtoE(l))}</b> está mandando para uma página que não respondeu (${l.saude.http || "sem resposta"}): ${esc(l.destino.nome)}. Peça ao Claude para trocar o destino.`]));
+  ls.filter(l => l.volta).forEach(l => avisos.push(["info", "⏱️", `<b>${esc(curtoE(l))}</b> volta sozinho para <b>${esc(l.volta.nome)}</b> em ${dh(l.volta.em)}.`]));
+  ls.filter(l => l.obs).forEach(l => avisos.push(["warn", "⚠️", `<b>${esc(curtoE(l))}</b>: ${esc(l.obs)}`]));
+  const linhaDest = l => `<tr><td class="l" style="white-space:nowrap"><code style="font-size:12.5px">${esc(curtoE(l))}</code> ${cpy(l.endereco + "?v=", "Copiar")}</td>
+      <td class="l"><b>${esc(l.concurso)}</b><br><span class="tag">${l.papel === "grupo" ? "2ª linha · grupo" : "principal"}</span></td>
+      <td class="l tit"><span class="pill ${l.destino.tipo === "webinario" ? "ativo" : l.destino.tipo === "aula" ? "esfr" : "par"}">${esc(TIPO_L[l.destino.tipo] || l.destino.tipo)}</span><br>
+        <a href="${esc(l.destino.url)}" target="_blank" rel="noopener">${esc(l.destino.nome)}</a></td>
+      <td class="l" style="white-space:nowrap">${dh(l.desde)}</td>
+      <td class="l">${l.volta ? `<span class="pill esfr">${dh(l.volta.em)}</span><br><span class="mut" style="font-size:11.5px">→ ${esc(l.volta.nome)}</span>` : `<span class="mut">sem data: fica até você mandar trocar</span>`}</td>
+      <td class="l">${sit(l)}</td></tr>`;
+  const linhaNum = l => `<tr><td class="l" style="white-space:nowrap"><code style="font-size:12.5px">${esc(curtoE(l))}</code></td>
+      <td>${zero(l.videos)}</td><td>${zero(l.views28)}</td><td>${zero(l.cliques28)}</td><td>${zero(l.cliques)}</td><td>${zero(l.cad)}</td>
+      <td>${Number(l.cad) ? `${nf(l.sup)} <span class="mut">(${pc(l.sup, l.com_esc)})</span>` : `<span class="mut">—</span>`}</td>
+      <td>${Number(l.cliques) && Number(l.cad) ? pc(l.cad, l.cliques) : `<span class="mut">—</span>`}</td>
+      <td>${Number(l.vendas) ? `<b>${nf(l.vendas)}</b>` : `<span class="mut">—</span>`}</td><td class="good">${Number(l.valor) ? rs(Number(l.valor)) : `<span class="mut">—</span>`}</td></tr>`;
+  const det = l => { const hs = l.hist || [], pv = l.por_video || [];
+    return `<details class="vd" data-slug="${esc(l.slug)}" ${abertosL.has(l.slug) ? "open" : ""}><summary><h3><code style="font-size:13px">${esc(curtoE(l))}</code> · ${esc(l.concurso)}</h3>
+      <span class="mut" style="font-size:12px">${hs.length} destino${hs.length === 1 ? "" : "s"} até hoje · ${nf(pv.filter(x => x.video_id).length)} vídeo${pv.filter(x => x.video_id).length === 1 ? "" : "s"} com clique ou cadastro</span></summary>
+      <div style="padding:0 14px 14px">
+      <div class="hint" style="margin-bottom:6px"><b>Histórico de destinos.</b> Cada linha é um período: dá para comparar um destino com outro no mesmo link. Cadastro e venda contam no destino que estava no ar quando a pessoa se cadastrou.</div>
+      <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Destino</th><th class="l">De</th><th class="l">Até</th><th class="l">Motivo</th><th>Cliques</th><th>Cadastros</th><th>Ensino<br>superior</th><th>Vendas</th><th>Valor</th></tr></thead><tbody>
+      ${hs.map(h => `<tr><td class="l tit"><span class="tag">${esc(TIPO_L[h.tipo] || h.tipo)}</span><br><a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.nome)}</a></td>
+        <td class="l" style="white-space:nowrap">${dh(h.de)}</td><td class="l" style="white-space:nowrap">${h.ate ? dh(h.ate) : `<span class="pill ativo">no ar</span>`}</td><td class="l">${esc(h.motivo || "")}</td>
+        <td>${zero(h.cliques)}</td><td>${zero(h.cad)}</td><td>${zero(h.sup)}</td><td>${zero(h.vendas)}</td><td class="good">${Number(h.valor) ? rs(Number(h.valor)) : `<span class="mut">—</span>`}</td></tr>`).join("")}</tbody></table></div>
+      ${pv.length ? `<div class="hint" style="margin:14px 0 6px"><b>Por vídeo.</b> De qual vídeo veio cada clique, cadastro e venda deste link.</div>
+      <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Vídeo</th><th>Views<br>28 d</th><th>Cliques</th><th>Cadastros</th><th>Ensino<br>superior</th><th>Vendas</th><th>Valor</th></tr></thead><tbody>
+      ${pv.map(x => `<tr><td class="l tit">${x.video_id ? `<a href="https://youtu.be/${esc(x.video_id)}" target="_blank" rel="noopener">${esc(x.titulo || x.video_id)}</a>${x.canal ? `<br><span class="tag ${x.canal === "scvp" ? "sc" : "ef"}">${x.canal === "scvp" ? "SCVP" : "Elite"}</span>` : ""}` : `<span class="mut">Clique sem a marca do vídeo (link usado sem o <code>?v=</code>)</span>`}</td>
+        <td>${zero(x.views28)}</td><td>${zero(x.cliques)}</td><td>${zero(x.cad)}</td><td>${zero(x.sup)}</td><td>${zero(x.vendas)}</td><td class="good">${Number(x.valor) ? rs(Number(x.valor)) : `<span class="mut">—</span>`}</td></tr>`).join("")}</tbody></table></div>` : `<div class="hint" style="margin-top:12px">Ainda sem clique nem cadastro por este link.</div>`}
+      </div></details>`; };
+  const ex = ls[0] ? ls[0].endereco : "https://revolucaodoestudo.com.br/prf/";
+  V.innerHTML = `
+  <div class="card"><div class="card-head"><div><h2>Links fixos por concurso</h2>
+    <div class="hint" style="max-width:980px">Cada concurso tem um endereço que <b>nunca muda</b> no vídeo. O que muda é o destino por trás dele: webinário no dia a dia, página da aula na semana de live. Assim ninguém precisa editar descrição a cada ação. O endereço leva a marca do vídeo (<code>?v=</code>), e é por ela que o painel continua sabendo cliques, cadastros, ensino superior e vendas de cada vídeo. <b>Este painel só mostra:</b> para trocar um destino, peça ao Claude na conversa.</div></div></div></div>
+  ${avisos.length ? `<div class="alerts" style="margin-bottom:12px">${avisos.map(([c, i, t]) => `<div class="al ${c}"><span class="ic">${i}</span><div>${t}</div></div>`).join("")}</div>` : ""}
+  <div class="rail">${[[nf(ls.length), "endereços fixos"], [`${nf(comV)} de ${nf(comV + semV)}`, "vídeos longos e lives já com link fixo"], [nf(soma("cliques28")), "cliques · 28 d"], [nf(soma("cad")), "cadastros"], [nf(soma("sup")), "com ensino superior"],
+    [`${nf(soma("vendas"))} · ${rs(soma("valor"))}`, "vendas"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
+  ${!ls.length ? `<div class="card empty">Nenhum link fixo criado ainda.</div>` : `
+  <div class="card"><div class="card-head"><div><h2>Para onde cada link manda hoje</h2><div class="hint">Destino com data de volta troca sozinho na hora marcada. Destino de grupo é sempre uma página de captação (nome, WhatsApp e escolaridade), nunca o link direto do grupo.</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th class="l">Concurso</th><th class="l">Destino hoje</th><th class="l">Desde</th><th class="l">Volta programada</th><th class="l">Situação</th></tr></thead>
+    <tbody>${ls.map(linhaDest).join("")}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><div><h2>O que cada link trouxe</h2><div class="hint">Clique = a pessoa tocou no link do vídeo. Ensino superior = superior cursando, completo ou pós, e a porcentagem é sobre quem respondeu a escolaridade. Vendas seguem a mesma conta da aba Vendas.</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th>Vídeos<br>com o link</th><th>Views 28 d<br>desses vídeos</th><th>Cliques<br>28 d</th><th>Cliques<br>total</th><th>Cadastros</th><th>Ensino<br>superior</th><th>Cadastros a cada<br>100 cliques</th><th>Vendas</th><th>Valor</th></tr></thead>
+    <tbody>${ls.map(linhaNum).join("")}</tbody></table></div></div>
+  <div class="card"><div class="card-head"><div><h2>Histórico e vídeos de cada link</h2><div class="hint">Clique no endereço para abrir.</div></div></div>${ls.map(det).join("")}</div>
+  <div class="grid g2">
+    <div class="card"><h2>Quanto do acervo já usa link fixo</h2><div class="hint">Vídeos longos e lives públicos${st.canal ? " deste canal" : " dos dois canais"}. Shorts ficam de fora: o YouTube não deixa link clicável neles.</div>
+      <div class="kv2"><div><span>Com link fixo</span><b>${nf(comV)}</b></div><div><span>Ainda sem</span><b>${nf(semV)}</b></div><div><span>Views 28 d com link fixo</span><b>${pc(comW, comW + semW)}</b></div><div><span>Views 28 d ainda sem</span><b>${nf(semW)}</b></div></div></div>
+    <div class="card"><h2>Como o endereço entra no vídeo</h2><div class="hint">Quem monta é o Claude ao publicar ou ao trocar a descrição. O código depois do <code>?v=</code> é o do próprio vídeo (as 11 letras do link dele).</div>
+      <div style="margin-top:10px;font-size:13px;line-height:1.9">
+        <div><b>Descrição:</b> <code>${esc(ex)}?v=CODIGO</code></div>
+        <div><b>Comentário fixado:</b> <code>${esc(ex)}?v=CODIGO&amp;l=c</code></div>
+        <div><b>Chat da live:</b> <code>${esc(ex)}?v=CODIGO&amp;l=chat</code></div></div></div>
+  </div>`}`;
+  ligarCopiar(V);
+  V.querySelectorAll("details.vd").forEach(d => d.ontoggle = () => { d.open ? abertosL.add(d.dataset.slug) : abertosL.delete(d.dataset.slug); });
+}
+
 function render() {
   topo();
   document.querySelectorAll("#segCanal button").forEach(b => b.classList.toggle("on", b.dataset.v === st.canal));
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === st.tab));
-  document.getElementById("topoYT").hidden = st.tab === "esteira" || st.tab === "iscas";
+  document.getElementById("topoYT").hidden = st.tab === "esteira" || st.tab === "iscas" || st.tab === "links";
   selo();
-  ({placar, vendas, novo, acervo, aprend, esteira, iscas})[st.tab]();
+  ({placar, vendas, links, novo, acervo, aprend, esteira, iscas})[st.tab]();
 }
 document.querySelectorAll("#segCanal button").forEach(b => b.onclick = () => { st.canal = b.dataset.v; save(); render(); });
 document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { st.tab = b.dataset.t; save(); render(); });
@@ -793,7 +872,15 @@ async function carregarVendas() {
   } catch (e) { vErr = e.message; }
   if (D && ["placar", "vendas", "novo", "acervo"].includes(st.tab) && !(document.activeElement && document.activeElement.id === "q")) render(); else if (D) topo();
 }
-carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); setInterval(() => { carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); }, 15 * 60 * 1000);
+async function carregarLinks() {
+  try {
+    const r = await fetch(API_LNK + encodeURIComponent(K)); const j = await r.json();
+    if (!r.ok || j.error) throw new Error(j.error || r.status);
+    LK = j; lErr = null;
+  } catch (e) { lErr = e.message; }
+  if (st.tab === "links") { if (D) render(); else links(); }
+}
+carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); carregarLinks(); setInterval(() => { carregar(); carregarEsteira(); carregarIscas(); carregarVendas(); carregarLinks(); }, 15 * 60 * 1000);
 </script>
 </body>
 </html>
