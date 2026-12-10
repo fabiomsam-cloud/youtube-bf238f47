@@ -252,6 +252,7 @@ const TIPO_V = {pagina: "Página de captação", isca: "Isca", webinario: "Webin
 const API_LNK = API + "?parte=links&k=";
 let LK = null, lErr = null; // aba Links (10/12/2026): links fixos por concurso (revolucaodoestudo.com.br/<caminho>/?v=<id do vídeo>) e o destino de cada um
 const TIPO_L = {webinario: "Webinário", captura: "Página de captação", aula: "Aula ao vivo (inscrição)", venda: "Página de venda"};
+const MEDIO_L = {grupo: "entra no grupo", graduacao: "não entra no grupo (vai para a página da graduação)", sem_link: "não recebe o link do grupo", outro_grupo: "vai para outro grupo"};
 const abertosL = new Set();
 const abertos = new Set(); // vídeos que ele abriu em "Cortes por vídeo" (o resto fica recolhido)
 let D = null, st = {canal:"", tab:"placar", per:"28", fmt:"", soEst:false, pagos:false, q:"", sort:"views", dir:-1, vid:null, perV:"all"};
@@ -779,7 +780,8 @@ function links() {
   const linhaDest = l => `<tr><td class="l" style="white-space:nowrap"><code style="font-size:12.5px">${esc(curtoE(l))}</code> ${cpy(l.endereco + "?v=", "Copiar")}</td>
       <td class="l"><b>${esc(l.concurso)}</b><br><span class="tag">${l.papel === "grupo" ? "2ª linha · grupo" : "principal"}</span></td>
       <td class="l tit"><span class="pill ${l.destino.tipo === "webinario" ? "ativo" : l.destino.tipo === "aula" ? "esfr" : "par"}">${esc(TIPO_L[l.destino.tipo] || l.destino.tipo)}</span><br>
-        <a href="${esc(l.destino.url)}" target="_blank" rel="noopener">${esc(l.destino.nome)}</a></td>
+        <a href="${esc(l.destino.url)}" target="_blank" rel="noopener">${esc(l.destino.nome)}</a>
+        ${l.destino.tipo === "captura" ? `<br><span class="mut" style="font-size:11.5px">Grupo: <b style="color:var(--ink-2)">${esc(l.grupo_nome || (l.grupo_id ? "fora da lista dos Grupos de Estudos oficiais" : "não identificado"))}</b>${l.grupo_oficial && l.grupo_nome !== l.grupo_oficial ? ` <span class="bad">· deveria ser ${esc(l.grupo_oficial)}</span>` : ""}<br>Ensino médio: ${MEDIO_L[l.medio] || "não identificado"}</span>` : ""}</td>
       <td class="l" style="white-space:nowrap">${dh(l.desde)}</td>
       <td class="l">${l.volta ? `<span class="pill esfr">${dh(l.volta.em)}</span><br><span class="mut" style="font-size:11.5px">→ ${esc(l.volta.nome)}</span>` : `<span class="mut">sem data: fica até você mandar trocar</span>`}</td>
       <td class="l">${sit(l)}</td></tr>`;
@@ -810,7 +812,7 @@ function links() {
   <div class="rail">${[[nf(ls.length), "endereços fixos"], [`${nf(comV)} de ${nf(comV + semV)}`, "vídeos longos e lives já com link fixo"], [nf(soma("cliques28")), "cliques · 28 d"], [nf(soma("cad")), "cadastros"], [nf(soma("sup")), "com ensino superior"],
     [`${nf(soma("vendas"))} · ${rs(soma("valor"))}`, "vendas"]].map(([n, l]) => `<div class="cd"><span class="n">${n}</span><span class="l">${l}</span></div>`).join("")}</div>
   ${!ls.length ? `<div class="card empty">Nenhum link fixo criado ainda.</div>` : `
-  <div class="card"><div class="card-head"><div><h2>Para onde cada link manda hoje</h2><div class="hint">Destino com data de volta troca sozinho na hora marcada. Destino de grupo é sempre uma página de captação (nome, WhatsApp e escolaridade), nunca o link direto do grupo.</div></div></div>
+  <div class="card"><div class="card-head"><div><h2>Para onde cada link manda hoje</h2><div class="hint">Destino com data de volta troca sozinho na hora marcada. Destino de grupo é sempre uma página de captação (nome, WhatsApp e escolaridade), nunca o link direto do grupo, e o grupo é sempre o Grupo de Estudos oficial do concurso (PRF, PC-AM, TJ-AM e PM-AM).</div></div></div>
     <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th class="l">Concurso</th><th class="l">Destino hoje</th><th class="l">Desde</th><th class="l">Volta programada</th><th class="l">Situação</th></tr></thead>
     <tbody>${ls.map(linhaDest).join("")}</tbody></table></div></div>
   <div class="card"><div class="card-head"><div><h2>O que cada link trouxe</h2><div class="hint">Clique = a pessoa tocou no link do vídeo. Ensino superior = superior cursando, completo ou pós, e a porcentagem é sobre quem respondeu a escolaridade. Vendas seguem a mesma conta da aba Vendas.</div></div></div>
