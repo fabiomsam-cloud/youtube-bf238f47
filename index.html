@@ -789,7 +789,7 @@ function links() {
       <td>${zero(l.videos)}</td><td>${zero(l.views28)}</td><td>${zero(l.cliques28)}</td><td>${zero(l.cliques)}</td><td>${zero(l.cad)}</td>
       <td>${Number(l.cad) ? `${nf(l.sup)} <span class="mut">(${pc(l.sup, l.com_esc)})</span>` : `<span class="mut">—</span>`}</td>
       <td>${Number(l.cliques) && Number(l.cad) ? pc(l.cad, l.cliques) : `<span class="mut">—</span>`}</td>
-      <td>${Number(l.vendas) ? `<b>${nf(l.vendas)}</b>` : `<span class="mut">—</span>`}</td><td class="good">${Number(l.valor) ? rs(Number(l.valor)) : `<span class="mut">—</span>`}</td></tr>`;
+      <td>${Number(l.vendas) ? `<b>${nf(l.vendas)}</b>` : `<span class="mut">—</span>`}</td><td class="good">${Number(l.valor) ? rs(Number(l.valor)) : `<span class="mut">—</span>`}</td><td class="mut">${zero(l.suspeitos)}</td></tr>`;
   const det = l => { const hs = l.hist || [], pv = l.por_video || [];
     return `<details class="vd" data-slug="${esc(l.slug)}" ${abertosL.has(l.slug) ? "open" : ""}><summary><h3><code style="font-size:13px">${esc(curtoE(l))}</code> · ${esc(l.concurso)}</h3>
       <span class="mut" style="font-size:12px">${hs.length} destino${hs.length === 1 ? "" : "s"} até hoje · ${nf(pv.filter(x => x.video_id).length)} vídeo${pv.filter(x => x.video_id).length === 1 ? "" : "s"} com clique ou cadastro</span></summary>
@@ -815,8 +815,8 @@ function links() {
   <div class="card"><div class="card-head"><div><h2>Para onde cada link manda hoje</h2><div class="hint">Destino com data de volta troca sozinho na hora marcada. Destino de grupo é sempre uma página de captação (nome, WhatsApp e escolaridade), nunca o link direto do grupo, e o grupo é sempre o Grupo de Estudos oficial do concurso (PRF, PC-AM, TJ-AM e PM-AM).</div></div></div>
     <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th class="l">Concurso</th><th class="l">Destino hoje</th><th class="l">Desde</th><th class="l">Volta programada</th><th class="l">Situação</th></tr></thead>
     <tbody>${ls.map(linhaDest).join("")}</tbody></table></div></div>
-  <div class="card"><div class="card-head"><div><h2>O que cada link trouxe</h2><div class="hint">Clique = a pessoa tocou no link do vídeo. Ensino superior = superior cursando, completo ou pós, e a porcentagem é sobre quem respondeu a escolaridade. Vendas seguem a mesma conta da aba Vendas.</div></div></div>
-    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th>Vídeos<br>com o link</th><th>Views 28 d<br>desses vídeos</th><th>Cliques<br>28 d</th><th>Cliques<br>total</th><th>Cadastros</th><th>Ensino<br>superior</th><th>Cadastros a cada<br>100 cliques</th><th>Vendas</th><th>Valor</th></tr></thead>
+  <div class="card"><div class="card-head"><div><h2>O que cada link trouxe</h2><div class="hint">Clique = a pessoa tocou no link do vídeo (só conta o que veio de celular ou de uma página do YouTube). Acessos de robô = o próprio YouTube abrindo o link para conferir, o que acontece toda vez que uma descrição muda; ficam fora da conta. Ensino superior = superior cursando, completo ou pós, e a porcentagem é sobre quem respondeu a escolaridade. Vendas seguem a mesma conta da aba Vendas.</div></div></div>
+    <div class="rs-wrap"><table class="rs wide"><thead><tr><th class="l">Endereço</th><th>Vídeos<br>com o link</th><th>Views 28 d<br>desses vídeos</th><th>Cliques<br>28 d</th><th>Cliques<br>total</th><th>Cadastros</th><th>Ensino<br>superior</th><th>Cadastros a cada<br>100 cliques</th><th>Vendas</th><th>Valor</th><th>Acessos<br>de robô</th></tr></thead>
     <tbody>${ls.map(linhaNum).join("")}</tbody></table></div></div>
   <div class="card"><div class="card-head"><div><h2>Histórico e vídeos de cada link</h2><div class="hint">Clique no endereço para abrir.</div></div></div>${ls.map(det).join("")}</div>
   <div class="grid g2">
